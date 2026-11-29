@@ -295,6 +295,10 @@
   &__facts dd { margin: 2px 0 0; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
   &__facts a { color: inherit; }
   &__identity { display: flex; gap: 9px; align-items: center; color: #666; font-size: 14px; margin: 22px 0; }
+  &__field { margin: 22px 0 16px; text-align: left; }
+  &__field label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 650; color: #171717; }
+  &__field input { width: 100%; min-height: 50px; padding: 12px 14px; border: 1px solid #d8d8d8; border-radius: 12px; font-size: 16px; font-family: inherit; }
+  &__field input:focus-visible { outline: 2px solid #555555; outline-offset: 2px; }
   &__primary { display: block; width: 100%; min-height: 54px; border: 0; border-radius: 14px; background: #171717; color: #fff; font-family: inherit; font-size: 16px; font-weight: 700; padding: 15px; transition: transform 180ms cubic-bezier(.22,1,.36,1); }
   &__primary:active { transform: scale(.98); }
   &--finish { padding: 16px 4px 24px; }

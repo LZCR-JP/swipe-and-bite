@@ -24,7 +24,7 @@ class ParticipantsController < ApplicationController
         unless @participant || @invitation&.revoked?
           if participant_capacity_available?
             @participant = @nomikai.participants.create!(
-              nickname: current_user ? current_user.name.to_s.strip.truncate(30) : next_guest_name,
+              nickname: current_user ? current_user.name.to_s.strip.truncate(30) : guest_nickname,
               user: current_user,
               invitation: @invitation
             )
@@ -46,10 +46,9 @@ class ParticipantsController < ApplicationController
   def show
     @participant = Participant.find_by!(token: params[:token])
     @nomikai = @participant.nomikai
-    if current_user && current_user.id == @nomikai.user_id
-      return redirect_to nomikai_path(@nomikai)
-    end
+    return redirect_to nomikai_path(@nomikai) if current_user && current_user.id == @nomikai.user_id
     return head :forbidden if @participant.host?
+
     if request.format.json?
       expires_now
       return render json: { signature: @nomikai.decision_signature }
@@ -108,8 +107,10 @@ class ParticipantsController < ApplicationController
     if current_user && @nomikai.user_id == current_user.id
       return redirect_to nomikai_path(@nomikai), notice: "This is your plan."
     end
+
     if @invitation.accepted? && @invitation.participant
       return head :forbidden if @invitation.participant.host?
+
       return redirect_to resume_path(@invitation.participant)
     end
     @join_path = invite_path(@invitation.token)
@@ -191,5 +192,10 @@ class ParticipantsController < ApplicationController
     else
       participant_swipes_path(participant.token)
     end
+  end
+
+  # Use the typed name; fall back to "Guest N" if it is blank.
+  def guest_nickname
+    params[:nickname].to_s.squish.truncate(30, omission: "").presence || next_guest_name
   end
 end
