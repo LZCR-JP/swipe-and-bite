@@ -29,6 +29,7 @@ Rails.application.routes.draw do
       patch "candidates/:candidate_id/select",
             action: :select_candidate,
             as: :select_candidate
+      patch :cancel_voting
     end
   end
 
