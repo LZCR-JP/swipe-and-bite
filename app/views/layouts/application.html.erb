@@ -29,6 +29,14 @@
   <body>
     <%= render "shared/navbar" %>
     <%= render "shared/plan_notifications" if user_signed_in? || joined_plans.entries.any? %>
+    <% if flash.any? && controller_name != "join_codes" %>
+      <div class="flash-stack">
+        <% flash.each do |type, message| %>
+          <% next unless %w[notice alert].include?(type.to_s) && message.present? %>
+          <p class="flash-toast flash-toast--<%= type %>" role="<%= type.to_s == "alert" ? "alert" : "status" %>" data-turbo-temporary><%= message %></p>
+        <% end %>
+      </div>
+    <% end %>
     <%= yield %>
   </body>
 </html>

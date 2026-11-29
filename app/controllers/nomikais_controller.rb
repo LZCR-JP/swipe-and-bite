@@ -1,12 +1,15 @@
 class NomikaisController < ApplicationController
   before_action :authenticate_user!, except: %i[index participant_updates confirmation_photo]
-  before_action :set_nomikai, only: %i[show destroy close progress recommendations recommendations_landing select_candidate candidate_decision start_host_swipes]
+  before_action :set_nomikai,
+                only: %i[show destroy close progress recommendations recommendations_landing select_candidate candidate_decision
+                         start_host_swipes cancel_voting]
 
   def index
     @ongoing_gathering = current_user&.nomikais&.ongoing&.includes(:participants)&.first
     @nomikais = current_user ? current_user.nomikais.finished.includes(candidates: :venue).order(Arel.sql("COALESCE(confirmed_at, matches_found_at) DESC")) : Nomikai.none
     @joined_active, @joined_history = joined_plans.entries.partition { |person| person.nomikai.ongoing? }
-    ActiveRecord::Associations::Preloader.new(records: @joined_history.map(&:nomikai), associations: { candidates: :venue }).call
+    ActiveRecord::Associations::Preloader.new(records: @joined_history.map(&:nomikai),
+                                              associations: { candidates: :venue }).call
   end
 
   def participant_updates
@@ -17,14 +20,14 @@ class NomikaisController < ApplicationController
 
       plan = person.nomikai
       update = { key: "#{person.id}:#{plan.decision_round}:#{state}",
-        state: state, title: helpers.plan_title(plan), path: participant_path(person.token) }
+                 state: state, title: helpers.plan_title(plan), path: participant_path(person.token) }
       update.merge!(confirmation_update(plan)) if state == "confirmed"
       update
     end
     if current_user
       current_user.nomikais.where(decision_state: "confirmed").where(confirmed_at: 15.minutes.ago..Time.current).find_each do |plan|
         updates << { key: "host:#{current_user.id}:#{plan.id}:#{plan.decision_round}:confirmed",
-          state: "confirmed", title: helpers.plan_title(plan), path: nomikai_path(plan) }.merge(confirmation_update(plan))
+                     state: "confirmed", title: helpers.plan_title(plan), path: nomikai_path(plan) }.merge(confirmation_update(plan))
       end
     end
     render json: { signature: joined_plans.signature, updates: updates }
@@ -32,8 +35,11 @@ class NomikaisController < ApplicationController
 
   def confirmation_photo
     expires_now
-    plan = current_user&.nomikais&.find_by(id: params[:id]) || joined_plans.entries.find { |person| person.nomikai_id.to_s == params[:id].to_s }&.nomikai
+    plan = current_user&.nomikais&.find_by(id: params[:id]) || joined_plans.entries.find do |person|
+      person.nomikai_id.to_s == params[:id].to_s
+    end&.nomikai
     return head :not_found unless plan&.confirmed?
+
     venue = plan.candidates.find_by(selected: true)&.venue
     return head :not_found unless venue
 
@@ -41,7 +47,8 @@ class NomikaisController < ApplicationController
     photo_name = details[:photo_name]
     return render json: {} if photo_name.blank?
 
-    token = Rails.application.message_verifier(:restaurant_photo).generate(photo_name, expires_in: 5.minutes, purpose: :confirmed_restaurant_photo)
+    token = Rails.application.message_verifier(:restaurant_photo).generate(photo_name, expires_in: 5.minutes,
+                                                                                       purpose: :confirmed_restaurant_photo)
     render json: { photo_url: restaurant_photo_path(token: token), authors: details[:photo_attributions] || [] }
   end
 
@@ -52,24 +59,26 @@ class NomikaisController < ApplicationController
     end
     @participants = @nomikai.participants.order(:created_at)
     @selected_candidate = @nomikai.candidates
-                                   .includes(:venue, :candidate_votes)
-                                   .find_by(selected: true)
+                                  .includes(:venue, :candidate_votes)
+                                  .find_by(selected: true)
     @selected_restaurant_name = @selected_candidate&.venue&.name
 
-    if @selected_candidate && (@selected_candidate.venue.name.blank? || @selected_candidate.venue.primary_type.blank?)
-      venue = @selected_candidate.venue
-      details = GooglePlaceDetails.new(venue.google_place_id).call || {}
-      venue.assign_attributes(
-        name: venue.name.presence || details[:name],
-        primary_type: venue.primary_type.presence || details[:primary_type],
-        formatted_address: venue.formatted_address.presence || details[:formatted_address],
-        google_maps_uri: venue.google_maps_uri.presence || details[:google_maps_uri],
-        price_level: venue.price_level.presence || details[:price_level],
-        rating: venue.rating.presence || details[:rating]
-      )
-      venue.save! if venue.changed?
-      @selected_restaurant_name = venue.name
+    unless @selected_candidate && (@selected_candidate.venue.name.blank? || @selected_candidate.venue.primary_type.blank?)
+      return
     end
+
+    venue = @selected_candidate.venue
+    details = GooglePlaceDetails.new(venue.google_place_id).call || {}
+    venue.assign_attributes(
+      name: venue.name.presence || details[:name],
+      primary_type: venue.primary_type.presence || details[:primary_type],
+      formatted_address: venue.formatted_address.presence || details[:formatted_address],
+      google_maps_uri: venue.google_maps_uri.presence || details[:google_maps_uri],
+      price_level: venue.price_level.presence || details[:price_level],
+      rating: venue.rating.presence || details[:rating]
+    )
+    venue.save! if venue.changed?
+    @selected_restaurant_name = venue.name
   end
 
   def start_host_swipes
@@ -104,7 +113,7 @@ class NomikaisController < ApplicationController
 
     if @ongoing_gathering
       redirect_to nomikai_path(@ongoing_gathering), status: :see_other,
-                  alert: "Finish or cancel your ongoing gathering first."
+                                                    alert: "Finish or cancel your ongoing gathering first."
     elsif @nomikai.persisted?
       redirect_to nomikai_path(@nomikai), status: :see_other
     else
@@ -175,7 +184,9 @@ class NomikaisController < ApplicationController
       signature = [people.size, completed, @nomikai.group_size].join(":")
       payload[:signature] = signature
       if params[:signature] != signature
-        payload[:html] = render_to_string(partial: "nomikais/crew_progress", locals: { nomikai: @nomikai, people: people }, formats: [:html])
+        payload[:html] =
+          render_to_string(partial: "nomikais/crew_progress", locals: { nomikai: @nomikai, people: people },
+                           formats: [:html])
       end
     end
     render json: payload
@@ -203,9 +214,7 @@ class NomikaisController < ApplicationController
     cancelled = false
     @nomikai.with_lock do
       cancelled = !@nomikai.ongoing? || @nomikai.decision_state == "voting"
-      if !cancelled && @places.any? && !@nomikai.matches_ready?
-        @nomikai.update!(matches_found_at: Time.current)
-      end
+      @nomikai.update!(matches_found_at: Time.current) if !cancelled && @places.any? && !@nomikai.matches_ready?
     end
     if cancelled
       redirect_to new_nomikai_path, status: :see_other, alert: "This gathering was cancelled."
@@ -217,9 +226,10 @@ class NomikaisController < ApplicationController
       @next_matches_token = verifier.generate(service.next_state, purpose: purpose, expires_in: 15.minutes)
     end
   rescue GooglePlacesSearch::StaleSearch
-    redirect_to nomikai_path(@nomikai), alert: "Search conditions changed. Please start a new search.", status: :see_other
-  rescue GooglePlacesSearch::Unavailable => error
-    Rails.logger.warn("Restaurant recommendations unavailable for nomikai #{@nomikai.id}: #{error.message}")
+    redirect_to nomikai_path(@nomikai), alert: "Search conditions changed. Please start a new search.",
+                                        status: :see_other
+  rescue GooglePlacesSearch::Unavailable => e
+    Rails.logger.warn("Restaurant recommendations unavailable for nomikai #{@nomikai.id}: #{e.message}")
     @places = []
     @used_fallback = false
     @reshuffled = params[:continuation].present?
@@ -235,9 +245,10 @@ class NomikaisController < ApplicationController
   def candidate_decision
     @candidate = @nomikai.candidates.includes(:venue).find(params[:candidate_id])
     return redirect_to nomikai_path(@nomikai) unless @nomikai.ongoing? && @nomikai.matches_ready?
-    if @nomikai.decision_state == "voting" && (!@candidate.selected? || !@nomikai.all_votes_received?)
-      redirect_to nomikai_path(@nomikai), alert: "Wait for everyone to vote."
-    end
+
+    return unless @nomikai.decision_state == "voting" && (!@candidate.selected? || !@nomikai.all_votes_received?)
+
+    redirect_to nomikai_path(@nomikai), alert: "Wait for everyone to vote."
   end
 
   def select_candidate
@@ -246,15 +257,16 @@ class NomikaisController < ApplicationController
     return head :unprocessable_entity unless %w[confirm vote].include?(mode)
 
     @nomikai.with_lock do
-      unless @nomikai.ongoing? && @nomikai.matches_ready?
-        return redirect_to nomikai_path(@nomikai), status: :see_other
-      end
+      return redirect_to nomikai_path(@nomikai), status: :see_other unless @nomikai.ongoing? && @nomikai.matches_ready?
       if @nomikai.decision_state == "voting" && (mode != "confirm" || !candidate.reload.selected? || !@nomikai.all_votes_received?)
-        return redirect_to nomikai_path(@nomikai), status: :see_other, alert: "Wait for everyone to vote before confirming."
+        return redirect_to nomikai_path(@nomikai), status: :see_other,
+                                                   alert: "Wait for everyone to vote before confirming."
       end
       if mode == "vote" && !@nomikai.voting_participants.exists?
-        return redirect_to candidate_decision_nomikai_path(@nomikai, candidate_id: candidate.id), status: :see_other, alert: "No other participants to ask. Confirm the restaurant yourself."
+        return redirect_to candidate_decision_nomikai_path(@nomikai, candidate_id: candidate.id), status: :see_other,
+                                                                                                  alert: "No other participants to ask. Confirm the restaurant yourself."
       end
+
       @nomikai.candidates.where.not(id: candidate.id).update_all(selected: false)
       candidate.update!(selected: true)
       candidate.candidate_votes.delete_all if mode == "vote"
@@ -268,12 +280,21 @@ class NomikaisController < ApplicationController
     redirect_to nomikai_path(@nomikai), status: :see_other
   end
 
+  def cancel_voting
+    @nomikai.with_lock do
+      @nomikai.update!(decision_state: "rejected") if @nomikai.ongoing? && @nomikai.decision_state == "voting"
+    end
+    redirect_to nomikai_path(@nomikai), status: :see_other
+  end
+
   private
 
   def confirmation_update(plan)
     return {} unless plan.confirmed_at && plan.confirmed_at >= 15.minutes.ago
+
     venue = plan.candidates.find_by(selected: true)&.venue
     return {} unless venue
+
     { restaurant: venue.name.presence || "Restaurant", address: venue.formatted_address,
       photo_endpoint: confirmation_photo_nomikai_path(plan, format: :json) }
   end

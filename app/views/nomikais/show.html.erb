@@ -121,6 +121,13 @@
                 button_label: (@nomikai.decision_state == "voting" ? "Confirm restaurant" : "Decide on this restaurant"),
                 button_class: "host-lobby__primary d-block text-center text-decoration-none", allow_vote: allow_vote %>
           <% end %>
+          <% if @nomikai.decision_state == "voting" %>
+            <div class="mt-2">
+              <%= button_to "Proceed to restaurant selection", cancel_voting_nomikai_path(@nomikai), method: :patch,
+                  class: "host-lobby__swipe",
+                  form: { data: { turbo_confirm: "Stop waiting for votes? Guests will see that you're choosing another restaurant." } } %>
+            </div>
+          <% end %>
         </section>
       <% end %>
       <% unless @nomikai.decision_state == "voting" %>
