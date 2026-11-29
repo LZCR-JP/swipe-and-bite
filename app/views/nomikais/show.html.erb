@@ -144,6 +144,13 @@
         <h2 id="host-invite-heading">Invite friends</h2>
       </div>
       <% if accepting %>
+        <% join_link = join_url(@nomikai.share_token) %>
+        <figure class="plan-invite__qr">
+          <div class="plan-invite__qr-code" role="img" aria-label="QR code to join <%= plan_title(@nomikai) %>">
+            <%= qr_svg(join_link) %>
+          </div>
+          <figcaption>Scan to join</figcaption>
+        </figure>
         <div class="plan-invite__share" data-controller="invite-share" data-invite-share-url-value="<%= join_url(@nomikai.share_token) %>" data-invite-share-title-value="<%= plan_title(@nomikai) %>">
           <button type="button" class="plan-invite__button" data-action="invite-share#share" data-invite-share-target="button">
             <i class="fa-solid fa-arrow-up-from-bracket" aria-hidden="true"></i> <span data-invite-share-target="label">Share invite</span>

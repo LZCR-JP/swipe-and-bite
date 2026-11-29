@@ -23,6 +23,15 @@
       <div><i class="fa-solid <%= @nomikai.meal_period == 'lunch' ? 'fa-sun' : 'fa-moon' %>" aria-hidden="true"></i><dt>Meal</dt><dd><%= @nomikai.meal_period.capitalize %></dd></div>
     </dl>
   </section>
-  <p class="quick-entry__identity"><i class="fa-regular fa-user" aria-hidden="true"></i> Joining as <%= current_user ? current_user.name : "a guest" %></p>
-  <%= button_to "Join & start swiping", @join_path, method: :post, class: "quick-entry__primary" %>
+  <%= form_with url: @join_path, method: :post do |f| %>
+    <% if current_user %>
+      <p class="quick-entry__identity"><i class="fa-regular fa-user" aria-hidden="true"></i> Joining as <%= current_user.name %></p>
+    <% else %>
+      <div class="quick-entry__field">
+        <%= f.label :nickname, "Your name" %>
+        <%= f.text_field :nickname, maxlength: 30, required: true, autocomplete: "given-name", placeholder: "e.g. Lance" %>
+      </div>
+    <% end %>
+    <%= f.submit "Join & start swiping", class: "quick-entry__primary" %>
+  <% end %>
 </main>

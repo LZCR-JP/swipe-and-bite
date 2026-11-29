@@ -9,6 +9,10 @@
 <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { method: :put }) do |f| %>
   <%= f.error_notification %>
 
+  <%= f.input :name, label: "Display name", required: true, autofocus: true,
+            hint: "Shown to your guests as the host.",
+            input_html: { maxlength: 30, autocomplete: "nickname" } %>
+
   <div class="form-inputs">
     <%= f.input :email, required: true, autofocus: true %>
 
