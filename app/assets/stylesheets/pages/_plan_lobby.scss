@@ -1,5 +1,9 @@
 // Host lobby: invite and group progress are separate tasks.
 .host-lobby {
+  .plan-invite__qr { margin: 16px 0 0; text-align: center; }
+  .plan-invite__qr-code { display: inline-block; padding: 14px; background: #fff; border: 1px solid #e7e7e7; border-radius: 16px; line-height: 0; }
+  .plan-invite__qr-code svg { display: block; width: 62vw; max-width: 220px; height: auto; }
+  .plan-invite__qr figcaption { margin-top: 10px; font-size: 12px; color: #666; }
   .plan-invite {
     padding: 18px;
     margin-top: 20px;
