@@ -3,4 +3,20 @@
   bottom: 16px;
   right: 16px;
   z-index: 1000;
+
+  .flash-stack {
+    position: fixed; z-index: 1050; left: 12px; right: 12px; margin: 0 auto; max-width: 520px;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    display: grid; gap: 8px; pointer-events: none;
+  }
+  .flash-toast {
+    margin: 0; padding: 13px 16px; border-radius: 14px; font-size: 14px; font-weight: 600; line-height: 1.4;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .14); pointer-events: auto;
+    &--notice { background: #171717; color: #fff; }
+    &--alert { background: #fff4f2; color: #a12f2f; border: 1px solid #f3caca; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flash-toast { animation: flash-toast-out 400ms ease 6s forwards; }
+  }
+  @keyframes flash-toast-out { to { opacity: 0; visibility: hidden; } }
 }
