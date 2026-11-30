@@ -107,14 +107,12 @@
     <% end %>
     <% if @nomikai.confirmed? %>
     <section class="host-lobby__action">
-      <h2>It's confirmed!</h2>
       <%= render "shared/status_badge", status: "confirmed", label: "Restaurant confirmed" %>
       <p>Everyone can see the final restaurant.</p>
     </section>
     <% if @nomikai.voting_participants.where.not(attendance: nil).exists? %>
       <% rsvp = @nomikai.attendance_summary %>
-      <div class="host-lobby__rsvp-count" role="group" aria-label="Plan attendance summary; the host is counted as attending">
-        <%= render "shared/status_badge", status: "attending", label: "#{rsvp[:attending]} attending, including host" %>
+      <div class="host-lobby__rsvp-count" role="group" aria-label="Plan RSVP summary">
         <% if rsvp[:pending].positive? %>
           <%= render "shared/status_badge", status: "pending", label: "#{rsvp[:pending]} pending" %>
         <% end %>
@@ -123,6 +121,25 @@
         <% end %>
       </div>
     <% end %>
+    <section class="host-lobby__action" aria-labelledby="attending-heading">
+      <h2 id="attending-heading">Attending (<%= @attending_count %>)</h2>
+      <div class="host-lobby__people">
+        <div class="host-lobby__person">
+          <span class="host-lobby__avatar" aria-hidden="true"><%= @host_name.to_s.first.to_s.upcase %></span>
+          <strong><%= @host_name %></strong>
+          <span class="host-lobby__pending">Host</span>
+        </div>
+        <% @attending_participants.each do |participant| %>
+          <div class="host-lobby__person">
+            <span class="host-lobby__avatar" aria-hidden="true"><%= participant.nickname.to_s.first.to_s.upcase %></span>
+            <strong><%= participant.nickname.capitalize %></strong>
+          </div>
+        <% end %>
+      </div>
+      <% if @attending_participants.none? %>
+        <p>No guests have confirmed yet.</p>
+      <% end %>
+    </section>
     <% elsif @nomikai.decision_state == "legacy" %>
       <p>This is an older plan without a recorded confirmation.</p>
     <% elsif @nomikai.ongoing? %>

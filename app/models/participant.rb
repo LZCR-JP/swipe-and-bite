@@ -6,6 +6,7 @@ class Participant < ApplicationRecord
   DIETARY_RESTRICTIONS = ["Vegetarian", "Vegan", "Halal", "Gluten-free", "Seafood allergy", "Nut allergy"].freeze
   ATTENDANCE_STATES = %w[pending attending declined].freeze
   validates :attendance, inclusion: { in: ATTENDANCE_STATES }, allow_nil: true
+  scope :attending, -> { where(attendance: "attending") }
   has_many :swipes, dependent: :destroy
   has_many :candidate_votes, dependent: :destroy
 
