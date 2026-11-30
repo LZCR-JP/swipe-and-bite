@@ -54,16 +54,15 @@
       <section class="host-lobby__selected" aria-labelledby="selected-restaurant-heading">
         <div class="host-lobby__selected-heading">
           <div>
-            <span class="host-lobby__selected-label"><%= @nomikai.confirmed? ? "CONFIRMED" : @nomikai.decision_state == "voting" ? (votes_complete ? "READY TO CONFIRM" : "VOTING OPEN") : @nomikai.decision_state == "rejected" ? "ANOTHER OPTION REQUESTED" : "RESTAURANT OPTION" %></span>
+            <% unless @nomikai.confirmed? %><span class="host-lobby__selected-label"><%= @nomikai.decision_state == "voting" ? (votes_complete ? "READY TO CONFIRM" : "VOTING OPEN") : @nomikai.decision_state == "rejected" ? "ANOTHER OPTION REQUESTED" : "RESTAURANT OPTION" %></span><% end %>
             <h2 id="selected-restaurant-heading"><%= @selected_restaurant_name.presence || "Restaurant selected" %></h2>
-            <p class="host-lobby__selected-cuisine"><span>Cuisine</span><strong><%= selected_venue.primary_type.presence || "Not listed" %></strong></p>
-            <% if selected_venue.formatted_address.present? %>
-              <p><%= selected_venue.formatted_address %></p>
-            <% else %>
-            <% end %>
           </div>
-          <% if @nomikai.confirmed? %><span class="host-lobby__selected-badge"><i class="fa-solid fa-check" aria-hidden="true"></i> Confirmed</span><% end %>
+          <% if @nomikai.confirmed? %><span class="host-lobby__selected-badge"><i class="fa-solid fa-check" aria-hidden="true"></i> Restaurant confirmed</span><% end %>
         </div>
+        <p class="host-lobby__selected-cuisine"><span>Cuisine</span><strong><%= selected_venue.primary_type.presence || "Not listed" %></strong></p>
+        <% if selected_venue.formatted_address.present? %>
+          <p class="host-lobby__selected-address"><%= selected_venue.formatted_address %></p>
+        <% end %>
 
         <%= link_to "Open in Google Maps", maps_url, class: "host-lobby__maps-link", target: "_blank", rel: "noopener noreferrer" %>
 
@@ -106,22 +105,46 @@
       </section>
     <% end %>
     <% if @nomikai.confirmed? %>
-    <section class="host-lobby__action">
-      <h2>It's confirmed!</h2>
-      <%= render "shared/status_badge", status: "confirmed", label: "Restaurant confirmed" %>
-      <p>Everyone can see the final restaurant.</p>
-    </section>
     <% if @nomikai.voting_participants.where.not(attendance: nil).exists? %>
       <% rsvp = @nomikai.attendance_summary %>
-      <div class="host-lobby__rsvp-count" role="group" aria-label="Plan attendance summary; the host is counted as attending">
-        <%= render "shared/status_badge", status: "attending", label: "#{rsvp[:attending]} attending, including host" %>
+      <div class="host-lobby__rsvp-count" role="group" aria-label="Plan RSVP summary">
         <% if rsvp[:pending].positive? %>
           <%= render "shared/status_badge", status: "pending", label: "#{rsvp[:pending]} pending" %>
         <% end %>
-        <% if rsvp[:declined].positive? %>
-          <%= render "shared/status_badge", status: "declined", label: "#{rsvp[:declined]} can't attend" %>
-        <% end %>
       </div>
+    <% end %>
+    <section class="host-lobby__action" aria-labelledby="attending-heading">
+      <h2 id="attending-heading">Attending (<%= @attending_count %>)</h2>
+      <div class="host-lobby__people">
+        <div class="host-lobby__person">
+          <span class="host-lobby__avatar" aria-hidden="true"><%= @nomikai.host_name.to_s.first.to_s.upcase %></span>
+          <strong><%= @nomikai.host_name %></strong>
+          <span class="host-lobby__pending">Host</span>
+        </div>
+        <%= render partial: "attending_person", collection: @attending_shown %>
+      </div>
+      <% if @attending_hidden.any? %>
+        <details class="plan-crew__details">
+          <summary><span class="plan-crew__when-closed">Show all <%= @attending_count %></span><span class="plan-crew__when-open">Show less</span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+          <div class="host-lobby__people">
+            <%= render partial: "attending_person", collection: @attending_hidden %>
+          </div>
+        </details>
+      <% end %>
+      <% if @attending_participants.none? %>
+        <p>No guests have confirmed yet.</p>
+      <% end %>
+    </section>
+    <% if @declined_participants.any? %>
+      <section class="host-lobby__action" aria-labelledby="declined-heading">
+        <h2 id="declined-heading">Can't attend (<%= @declined_participants.size %>)</h2>
+        <details class="plan-crew__details">
+          <summary><span class="plan-crew__when-closed">Show names</span><span class="plan-crew__when-open">Hide names</span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+          <div class="host-lobby__people">
+            <%= render partial: "attending_person", collection: @declined_participants %>
+          </div>
+        </details>
+      </section>
     <% end %>
     <% elsif @nomikai.decision_state == "legacy" %>
       <p>This is an older plan without a recorded confirmation.</p>

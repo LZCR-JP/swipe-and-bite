@@ -34,6 +34,10 @@ class Nomikai < ApplicationRecord
     participants.where(user_id: nil).or(participants.where.not(user_id: user_id))
   end
 
+  def host_name
+    user.name.presence || user.email.split("@").first
+  end
+
   def all_votes_received?
     selected = candidates.find_by(selected: true)
     eligible = voting_participants

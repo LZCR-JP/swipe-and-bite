@@ -77,10 +77,10 @@ body:has(.meeting-create, .host-lobby, .gathering-hub) { background: $background
   &__selected-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   &__selected-label { display: block; margin-bottom: 6px; color: var(--sb-accent); font-size: 11px; font-weight: 750; letter-spacing: .12em; }
   &__selected-heading h2 { margin: 0 0 5px; overflow-wrap: anywhere; }
-  &__selected-heading p { overflow-wrap: anywhere; }
+  &__selected-address { overflow-wrap: anywhere; }
   &__selected-cuisine { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 8px; color: var(--sb-muted); font-size: 13px; }
   &__selected-cuisine strong { color: var(--sb-text); font-weight: 650; }
-  &__selected-badge { display: inline-flex; flex-shrink: 0; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px; background: #e5f4e9; color: #287a43; font-size: 11px; font-weight: 700; }
+  &__selected-badge { display: inline-flex; flex-shrink: 0; align-items: center; gap: 5px; padding: 6px 10px; white-space: nowrap; border-radius: 999px; background: #e5f4e9; color: #287a43; font-size: 11px; font-weight: 700; }
   &__maps-link { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; margin-top: 15px; padding: 0 14px; border-radius: 12px; background: var(--sb-orange); color: #fff; font-weight: 700; text-decoration: none; }
   &__maps-link:hover { background: #333333; color: #fff; }
   &__feedback { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--sb-line); }
@@ -118,6 +118,7 @@ body:has(.meeting-create, .host-lobby, .gathering-hub) { background: $background
   &__finished i { color: var(--sb-accent); }
   &__people { margin-top: 10px; }
   &__action { margin-top: 24px; text-align: center; }
+  &__action &__people { text-align: left; }
   &__action form { margin: 0; }
   &__primary { display: block; width: 100%; min-height: 54px; padding: 12px; border: 0; border-radius: 14px; background: var(--sb-orange); color: #fff; font-size: 16px; font-weight: 700; }
   &__primary:disabled { color: var(--sb-muted); background: var(--sb-surface); cursor: not-allowed; }

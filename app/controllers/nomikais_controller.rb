@@ -58,6 +58,12 @@ class NomikaisController < ApplicationController
       return
     end
     @participants = @nomikai.participants.order(:created_at)
+    @attending_participants = @nomikai.voting_participants.attending.order(:created_at).load
+    @attending_count = @attending_participants.size + 1
+    # The host fills the first of 5 visible rows; the rest go behind "Show all".
+    @attending_shown = @attending_participants.first(4)
+    @attending_hidden = @attending_participants.drop(4)
+    @declined_participants = @nomikai.voting_participants.declined.order(:created_at).load
     @selected_candidate = @nomikai.candidates
                                   .includes(:venue, :candidate_votes)
                                   .find_by(selected: true)
