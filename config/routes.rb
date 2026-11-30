@@ -47,6 +47,7 @@ Rails.application.routes.draw do
   post "join/:share_token", to: "participants#create"
 
   resources :participants, only: :show, param: :token do
+    member { patch :rsvp }
     resources :swipes, only: %i[index create] do
       post :finish, on: :collection
     end
