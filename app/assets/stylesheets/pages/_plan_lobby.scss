@@ -45,6 +45,10 @@
   .plan-crew__details { margin-top: 12px; }
   .plan-crew__details summary { display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 13px; color: $text-secondary; list-style: none; padding: 6px 0; }
   .plan-crew__details summary::-webkit-details-marker { display: none; }
+  .plan-crew__details summary i { transition: transform .2s; }
+  .plan-crew__details[open] summary i { transform: rotate(180deg); }
+  .plan-crew__details[open] .plan-crew__when-closed,
+  .plan-crew__details:not([open]) .plan-crew__when-open { display: none; }
   .plan-actions { display: grid; gap: 10px; margin-top: 20px; text-align: center; }
   .plan-actions form { margin: 0; }
   .plan-actions p { margin: 0; font-size: 12px; }

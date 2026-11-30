@@ -7,6 +7,7 @@ class Participant < ApplicationRecord
   ATTENDANCE_STATES = %w[pending attending declined].freeze
   validates :attendance, inclusion: { in: ATTENDANCE_STATES }, allow_nil: true
   scope :attending, -> { where(attendance: "attending") }
+  scope :declined, -> { where(attendance: "declined") }
   has_many :swipes, dependent: :destroy
   has_many :candidate_votes, dependent: :destroy
 

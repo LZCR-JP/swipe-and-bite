@@ -111,4 +111,22 @@ class NomikaisControllerTest < ActionDispatch::IntegrationTest
     assert_select '.plan-crew__avatar.is-empty', count: 3
   end
 
+  test "confirmed page lists guests who can't attend" do
+    venue = Venue.create!(google_place_id: "test-declined-venue", name: "Test Izakaya", primary_type: "Izakaya")
+    @gathering.candidates.create!(venue: venue, selected: true)
+    @gathering.update!(matches_found_at: Time.current)
+    haruto = @gathering.participants.create!(nickname: "Haruto", completed_at: Time.current)
+    yui = @gathering.participants.create!(nickname: "Yui", completed_at: Time.current)
+    @gathering.confirm_restaurant!
+    haruto.update!(attendance: "attending", attendance_responded_at: Time.current)
+    yui.update!(attendance: "declined", attendance_responded_at: Time.current)
+
+    get nomikai_path(@gathering)
+    assert_response :success
+    assert_select "h2#declined-heading", text: "Can't attend (1)"
+    assert_select "section[aria-labelledby=declined-heading] details .host-lobby__person strong", text: "Yui"
+    assert_select "section[aria-labelledby=attending-heading] .host-lobby__person strong", text: "Yui", count: 0
+    assert_select ".host-lobby__rsvp-count", text: /can't attend/, count: 0
+  end
+
 end
