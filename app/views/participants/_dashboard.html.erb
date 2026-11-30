@@ -59,11 +59,22 @@
 
       <% if @nomikai.confirmed? && @participant.attendance.present? %>
         <section class="participant-decision" aria-label="Your RSVP">
-          <h2>Will you be there?</h2>
-          <div class="participant-vote-actions">
-            <%= button_to "Attending", rsvp_participant_path(@participant.token), method: :patch, params: { attendance: "attending" }, class: "participant-vote-button participant-vote-button--approve" %>
-            <%= button_to "Not attending", rsvp_participant_path(@participant.token), method: :patch, params: { attendance: "declined" }, class: "participant-vote-button participant-vote-button--alternative" %>
-          </div>
+          <% if @participant.attendance == "pending" %>
+            <h2>Will you be there?</h2>
+            <div class="participant-vote-actions">
+              <%= button_to "Attending", rsvp_participant_path(@participant.token), method: :patch, params: { attendance: "attending" }, class: "participant-vote-button participant-vote-button--approve" %>
+              <%= button_to "Not attending", rsvp_participant_path(@participant.token), method: :patch, params: { attendance: "declined" }, class: "participant-vote-button participant-vote-button--alternative" %>
+            </div>
+          <% else %>
+            <% going = @participant.attendance == "attending" %>
+            <div class="participant-decision__saved" role="status">
+              <i class="fa-solid <%= going ? 'fa-circle-check' : 'fa-circle-xmark' %>" aria-hidden="true"></i>
+              <span>Your RSVP: <strong><%= going ? "Attending" : "Not attending" %></strong></span>
+            </div>
+            <%= button_to (going ? "Can't make it anymore" : "I can make it"), rsvp_participant_path(@participant.token), method: :patch,
+                params: { attendance: (going ? "declined" : "attending") },
+                class: "participant-vote-button participant-vote-button--alternative mt-2" %>
+          <% end %>
         </section>
       <% end %>
 
