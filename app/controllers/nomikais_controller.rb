@@ -98,7 +98,9 @@ class NomikaisController < ApplicationController
   end
 
   def new
-    @ongoing_gathering = current_user.nomikais.ongoing.includes(:participants).first
+    ongoing_gathering = current_user.nomikais.ongoing.first
+    return redirect_to nomikai_path(ongoing_gathering), status: :see_other if ongoing_gathering
+
     @nomikai = Nomikai.new
   end
 

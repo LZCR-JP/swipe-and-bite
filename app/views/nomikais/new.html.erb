@@ -1,9 +1,1 @@
-<% if @ongoing_gathering %>
-  <main class="gathering-hub">
-    <h1>You have an active plan</h1>
-    <%= render "ongoing", gathering: @ongoing_gathering %>
-    <p class="gathering-hub__hint">Finish or cancel this plan to start a new one.</p>
-  </main>
-<% else %>
-  <%= render "form" %>
-<% end %>
+<%= render "form" %>
