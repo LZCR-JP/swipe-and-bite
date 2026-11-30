@@ -1,4 +1,6 @@
-<div class="container swipes-page" data-controller="swipe">
+<%# Back/forward must refetch: a cached snapshot shows a thrown card or a stale preferences form. %>
+<% turbo_exempts_page_from_cache %>
+<div class="container swipes-page" data-controller="swipe" data-action="turbo:submit-end->swipe#submitted">
   <% if @current_card.present? %>
     <% card = @current_card.vibe_card %>
     <% description = card.description.to_s %>
@@ -76,9 +78,9 @@
   <% else %>
     <section class="quick-entry quick-entry--finish">
       <span class="quick-entry__check"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-      <p class="quick-entry__sub">Swipes complete!</p>
+      <p class="quick-entry__sub">Swipes done. One last step</p>
       <h2>Any dietary restrictions? <span class="sb-emoji" aria-hidden="true">🥗</span></h2>
-      <p class="quick-entry__sub">Select any that apply, or skip straight to the finish.</p>
+      <p class="quick-entry__sub">Select any that apply, then tap Finish to send your preferences to the host.</p>
       <%= form_with url: finish_participant_swipes_path(@participant.token), method: :post, scope: :participant do |f| %>
         <fieldset class="quick-entry__choices">
           <legend class="visually-hidden">Dietary restrictions</legend>
