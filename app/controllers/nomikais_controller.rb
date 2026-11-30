@@ -58,9 +58,7 @@ class NomikaisController < ApplicationController
       return
     end
     @participants = @nomikai.participants.order(:created_at)
-    @attending_participants = @participants.attending.load
-    host = @nomikai.user
-    @host_name = host.name.presence || host.email.split("@").first
+    @attending_participants = @nomikai.voting_participants.attending.order(:created_at).load
     @attending_count = @attending_participants.size + 1
     @selected_candidate = @nomikai.candidates
                                   .includes(:venue, :candidate_votes)

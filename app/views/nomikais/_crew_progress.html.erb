@@ -5,14 +5,16 @@
 <% guests = people.reject(&:host?) %>
 <% guest_total = [total - 1, 0].max %>
 <% guest_completed = guests.count { |person| person.completed_at.present? } %>
-<% visible_people = guests.first(6) %>
-<% placeholders = [[guest_total - visible_people.size, 0].max, 6 - visible_people.size].min %>
+<% joined = guests.size + 1 %>
+<% visible_people = guests.first(5) %>
+<% placeholders = [[guest_total - visible_people.size, 0].max, 5 - visible_people.size].min %>
 <% remaining_slots = [guest_total - visible_people.size - placeholders, guests.size - visible_people.size, 0].max %>
 <section class="plan-crew" aria-labelledby="crew-heading">
   <div class="host-lobby__section-head">
-    <div><h2 id="crew-heading">Guests</h2><p><%= guests.size %> of <%= guest_total %> guests joined</p></div>
+    <div><h2 id="crew-heading">People</h2><p><%= joined %> of <%= total %> joined · host included</p></div>
   </div>
-  <div class="plan-crew__avatars" aria-label="<%= guests.size %> of <%= guest_total %> guests joined, <%= guest_completed %> guests finished swiping">
+  <div class="plan-crew__avatars" aria-label="<%= joined %> of <%= total %> joined, host included, <%= guest_completed %> guests finished swiping">
+    <span class="plan-crew__avatar is-host <%= 'is-ready' if host&.completed_at.present? %>" title="<%= nomikai.host_name %> (Host)"><%= nomikai.host_name.to_s.first.to_s.upcase %><small>Host</small><% if host&.completed_at.present? %><i class="fa-solid fa-check" aria-hidden="true"></i><% end %></span>
     <% visible_people.each do |person| %>
       <span class="plan-crew__avatar <%= 'is-ready' if person.completed_at.present? %>" title="<%= person.nickname %>"><%= person.nickname.to_s.first.to_s.upcase %><% if person.completed_at.present? %><i class="fa-solid fa-check" aria-hidden="true"></i><% end %></span>
     <% end %>

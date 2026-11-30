@@ -125,8 +125,8 @@
       <h2 id="attending-heading">Attending (<%= @attending_count %>)</h2>
       <div class="host-lobby__people">
         <div class="host-lobby__person">
-          <span class="host-lobby__avatar" aria-hidden="true"><%= @host_name.to_s.first.to_s.upcase %></span>
-          <strong><%= @host_name %></strong>
+          <span class="host-lobby__avatar" aria-hidden="true"><%= @nomikai.host_name.to_s.first.to_s.upcase %></span>
+          <strong><%= @nomikai.host_name %></strong>
           <span class="host-lobby__pending">Host</span>
         </div>
         <% @attending_participants.each do |participant| %>

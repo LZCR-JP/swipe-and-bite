@@ -36,6 +36,7 @@
     background: $background-soft; color: $text-secondary; font-weight: 750; font-size: 15px;
     &.is-empty { border: 1px dashed $border-light; background: $background-white; color: $text-muted; font-size: 14px; }
     &.is-extra { background: $background-soft; color: $text-secondary; }
+    &.is-host > small { position: absolute; top: -7px; left: 50%; transform: translateX(-50%); padding: 0 5px; border-radius: 8px; background: $text-secondary; color: $background-white; font-size: 9px; font-weight: 700; line-height: 14px; }
     &.is-ready > i { position: absolute; right: -2px; bottom: -2px; display: grid; place-items: center; border: 2px solid $background-white; border-radius: 50%; background: $success; color: $background-white; width: 19px; height: 19px; font-size: 9px; }
   }
   .plan-crew__caption { text-align: center; margin: 0 0 20px; }
