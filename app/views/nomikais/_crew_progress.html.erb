@@ -10,9 +10,9 @@
 <% remaining_slots = [guest_total - visible_people.size - placeholders, guests.size - visible_people.size, 0].max %>
 <section class="plan-crew" aria-labelledby="crew-heading">
   <div class="host-lobby__section-head">
-    <div><h2 id="crew-heading">Participants</h2><p><%= guests.size %> / <%= guest_total %> joined</p></div>
+    <div><h2 id="crew-heading">Guests</h2><p><%= guests.size %> of <%= guest_total %> guests joined</p></div>
   </div>
-  <div class="plan-crew__avatars" aria-label="<%= guests.size %> of <%= guest_total %> guests joined, <%= guest_completed %> finished swiping">
+  <div class="plan-crew__avatars" aria-label="<%= guests.size %> of <%= guest_total %> guests joined, <%= guest_completed %> guests finished swiping">
     <% visible_people.each do |person| %>
       <span class="plan-crew__avatar <%= 'is-ready' if person.completed_at.present? %>" title="<%= person.nickname %>"><%= person.nickname.to_s.first.to_s.upcase %><% if person.completed_at.present? %><i class="fa-solid fa-check" aria-hidden="true"></i><% end %></span>
     <% end %>
@@ -25,8 +25,8 @@
     <% elsif guest_total.zero? && guests.empty? %><strong>Just you</strong><p>Start swiping to find a restaurant.</p>
     <% else %><strong>Waiting for everyone to finish</strong><p>Swipes are updated automatically.</p><% end %>
   </div>
-  <div class="host-lobby__progress-label"><span>Swipes completed</span><strong><%= completed %> / <%= total %></strong></div>
-  <progress class="host-lobby__progress" value="<%= [completed, total].min %>" max="<%= total %>" aria-label="Completed responses"><%= completed %> / <%= total %></progress>
+  <div class="host-lobby__progress-label"><span>People finished swiping</span><strong><%= completed %> / <%= total %></strong></div>
+  <progress class="host-lobby__progress" value="<%= [completed, total].min %>" max="<%= total %>" aria-label="People who finished swiping"><%= completed %> / <%= total %></progress>
   <% if guests.any? %>
     <details class="plan-crew__details">
       <summary>View participants <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>

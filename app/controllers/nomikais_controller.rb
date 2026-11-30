@@ -130,7 +130,12 @@ class NomikaisController < ApplicationController
     @nomikai = current_user.nomikais.find(params[:id])
     return redirect_to nomikai_path(@nomikai), status: :see_other unless @nomikai.collecting_swipes?
 
-    if @nomikai.update(nomikai_params)
+    updated = false
+    @nomikai.with_lock do
+      updated = @nomikai.update(nomikai_params)
+    end
+
+    if updated
       redirect_to nomikai_path(@nomikai),
                   notice: "Gathering successfully updated."
     else
