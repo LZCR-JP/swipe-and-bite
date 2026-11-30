@@ -94,7 +94,7 @@ class ParticipantsController < ApplicationController
     end
 
     redirect_to participant_path(participant.token), status: :see_other,
-                                                     notice: (answer == "attending" ? "See you there!" : "Thanks for letting the host know.")
+                                                     notice: "RSVP saved."
   end
 
   private
