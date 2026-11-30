@@ -75,7 +75,7 @@ class NomikaisControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select 'button[data-action="invite-share#share"]', text: /Share invite/
     assert_select '.plan-crew__avatar.is-empty', count: 3
-    assert_select '.plan-crew .host-lobby__section-head p', text: '0 / 3 joined'
+    assert_select '.plan-crew .host-lobby__section-head p', text: '0 of 3 guests joined'
     assert_select '.plan-crew__caption strong', text: 'Waiting for 3 friends to join'
     assert_select '.plan-crew .host-lobby__progress-label strong', text: '0 / 4'
     assert_select 'button.host-lobby__primary[disabled]', text: 'Find restaurants'
@@ -96,7 +96,7 @@ class NomikaisControllerTest < ActionDispatch::IntegrationTest
     @gathering.participants.create!(user: @host, nickname: @host.name, completed_at: Time.current)
     get nomikai_path(@gathering)
     assert_select '.plan-crew__avatar.is-empty', count: 2
-    assert_select '.plan-crew .host-lobby__section-head p', text: '1 / 3 joined'
+    assert_select '.plan-crew .host-lobby__section-head p', text: '1 of 3 guests joined'
     assert_select '.plan-crew__caption strong', text: 'Waiting for 2 friends to join'
     assert_select '.plan-crew .host-lobby__progress-label strong', text: '2 / 4'
   end
