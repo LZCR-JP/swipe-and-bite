@@ -9,8 +9,7 @@ class NomikaisControllerTest < ActionDispatch::IntegrationTest
 
   test "ongoing gathering blocks another create" do
     get new_nomikai_path
-    assert_response :success
-    assert_select ".ongoing-card", count: 1
+    assert_redirected_to nomikai_path(@gathering)
     assert_no_difference "Nomikai.count" do
       post nomikais_path, params: { nomikai: { area: "Ginza", group_size: 4, meal_period: "lunch", budget_per_person: 3000 } }
     end
