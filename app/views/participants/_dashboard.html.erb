@@ -8,7 +8,7 @@
 <% voting = @nomikai.restaurant_feedback_open? %>
 <% voted = voting && @candidate_vote.present? %>
 
-<main class="participant-page participant-page--focused" <% if @nomikai.ongoing? %>data-controller="decision-refresh" data-decision-refresh-url-value="<%= participant_path(@participant.token, format: :json) %>" data-decision-refresh-signature-value="<%= @nomikai.decision_signature %>"<% end %>>
+<main class="participant-page participant-page--focused" <% if @nomikai.ongoing? || @nomikai.confirmed? %>data-controller="decision-refresh" data-decision-refresh-url-value="<%= participant_path(@participant.token, format: :json) %>" data-decision-refresh-signature-value="<%= @nomikai.decision_signature %>"<% end %>>
   <div class="participant-dashboard">
     <header class="participant-focus-header">
       <%= link_to nomikais_path, class: "participant-focus-header__icon", aria: { label: "Back to plans" } do %>
