@@ -5,7 +5,7 @@
     "confirmed" => { icon: "fa-circle-check", label: "Confirmed" },
     "attending" => { icon: "fa-check",        label: "Attending" },
     "pending"   => { icon: "fa-clock",        label: "Pending" },
-    "declined"  => { icon: "fa-xmark",        label: "Declined" }
+    "declined"  => { icon: "fa-xmark",        label: "Can't attend" }
   }
   key = variants.key?(status.to_s) ? status.to_s : "pending"
   variant = variants[key]

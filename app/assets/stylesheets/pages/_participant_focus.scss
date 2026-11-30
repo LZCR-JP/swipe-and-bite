@@ -18,7 +18,7 @@
   .participant-focus-heading { margin: 0 0 18px; }
   .participant-focus-heading h1 { margin: 0 0 6px; font-size: 27px; font-weight: 750; line-height: 1.17; letter-spacing: -.035em; }
   .participant-focus-heading p { color: #666; font-size: 14px; margin: 0; line-height: 1.4; }
-  .participant-focus-heading__status { display: inline-flex; align-items: center; gap: 6px; color: #287a43; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+  .participant-focus-heading > .status-badge { margin-bottom: 8px; }
   .participant-restaurant { border: 0; border-radius: 20px; overflow: hidden; background: #f5f5f5; }
   .participant-restaurant__photo { margin: 0; }
   .participant-restaurant__image { position: relative; aspect-ratio: 16 / 9; background: #f4f4f4; overflow: hidden; }

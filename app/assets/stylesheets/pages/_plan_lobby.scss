@@ -53,6 +53,7 @@
   .plan-actions .host-lobby__primary:not(:disabled) { background: #171717; color: white; }
   .plan-actions .host-lobby__primary:disabled { background: #f2f2f2; color: #686868; }
 }
+.host-lobby__rsvp-count { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .participant-pick-card--waiting {
   text-align: center;
   padding: 28px 20px;
