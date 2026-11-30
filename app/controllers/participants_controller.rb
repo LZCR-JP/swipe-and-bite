@@ -79,6 +79,24 @@ class ParticipantsController < ApplicationController
                       end
   end
 
+  def rsvp
+    participant = Participant.find_by!(token: params[:token])
+    return head :forbidden if participant.host?
+
+    answer = params[:attendance].to_s
+    return head :unprocessable_entity unless %w[attending declined].include?(answer)
+
+    participant.nomikai.with_lock do
+      # Only guests who were asked (attendance is set) can answer, and only on a confirmed plan.
+      if participant.nomikai.confirmed? && participant.attendance.present?
+        participant.update!(attendance: answer, attendance_responded_at: Time.current)
+      end
+    end
+
+    redirect_to participant_path(participant.token), status: :see_other,
+                                                     notice: "RSVP saved."
+  end
+
   private
 
   # A teammate can arrive via a personal email invite, a join code, or the share link.
