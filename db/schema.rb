@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_27_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_021750) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -102,6 +102,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_27_010000) do
     t.datetime "updated_at", null: false
     t.bigint "invitation_id"
     t.bigint "user_id"
+    t.string "attendance"
+    t.datetime "attendance_responded_at"
     t.index ["invitation_id"], name: "index_participants_on_invitation_id", unique: true
     t.index ["nomikai_id", "user_id"], name: "index_participants_one_per_account", unique: true, where: "(user_id IS NOT NULL)"
     t.index ["nomikai_id"], name: "index_participants_on_nomikai_id"
