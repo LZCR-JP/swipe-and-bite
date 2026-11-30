@@ -1,7 +1,7 @@
 class VibeCardSelector
-  CARD_LIMIT = 8
-  FOOD_TARGET = 4
-  ATMOSPHERE_TARGET = 4
+  CARD_LIMIT = 10
+  FOOD_TARGET = 5
+  ATMOSPHERE_TARGET = 5
 
   def initialize(nomikai)
     @nomikai = nomikai
@@ -70,9 +70,9 @@ class VibeCardSelector
     atmosphere = other.select { |card| %w[venue people].include?(card.image_type) }
 
     chosen = diverse_cards(food, FOOD_TARGET) { |card| cuisine_key(card) }
-    chosen += diverse_cards(atmosphere, ATMOSPHERE_TARGET) { |card| vibe_key(card) }
+    chosen += diverse_atmosphere_cards(atmosphere, ATMOSPHERE_TARGET)
 
-    # Never expand outside the budget/group filter just to reach eight cards.
+    # Never expand outside the budget/group filter just to reach ten cards.
     # If either type is scarce, use other eligible photos without duplicates.
     remaining = pool - chosen
     chosen.concat(remaining.take(CARD_LIMIT - chosen.size))
@@ -83,6 +83,58 @@ class VibeCardSelector
     groups = cards.group_by { |card| yield(card) }
     chosen = groups.values.map(&:first).take(limit)
     chosen + (cards - chosen).take(limit - chosen.size)
+  end
+
+  def diverse_atmosphere_cards(cards, limit)
+    return [] if cards.empty? || limit <= 0
+
+    people = cards.select { |card| card.image_type == "people" }
+    chosen = [people.sample || cards.sample]
+
+    while chosen.size < limit - 1
+      remaining = cards - chosen
+      break if remaining.empty?
+
+      distances = remaining.map do |candidate|
+        chosen.map do |selected|
+          vibe_distance(candidate, selected)
+        end.min
+      end
+
+      max_distance = [distances.max.to_f, 1.0].max
+
+      weights = distances.map do |distance|
+        1.0 + 3.0 * (distance / max_distance)**2
+      end
+
+      threshold = rand * weights.sum
+
+      selected = remaining.zip(weights).find do |_, weight|
+        threshold -= weight
+        threshold < 0
+      end
+
+      chosen << (selected&.first || remaining.last)
+    end
+
+    remaining = cards - chosen
+
+    if chosen.size < limit && remaining.any?
+      chosen << remaining.sample
+    end
+
+    chosen
+  end
+
+  def vibe_distance(first, second)
+    a = first.vibe_scores || {}
+    b = second.vibe_scores || {}
+
+    keys = (a.keys | b.keys)
+
+    keys.sum do |key|
+      (a[key].to_f - b[key].to_f).abs
+    end
   end
 
   def cuisine_key(card)
