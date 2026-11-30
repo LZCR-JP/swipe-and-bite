@@ -41,14 +41,28 @@ class Nomikai < ApplicationRecord
       selected.candidate_votes.where(participant_id: eligible.select(:id)).count == eligible.count
   end
 
+  def attendance_summary
+    guests = voting_participants
+    attending = guests.where(attendance: "attending").count
+    declined = guests.where(attendance: "declined").count
+    pending = guests.where(attendance: "pending").count
+    # The host always attends, so they count as one confirmed person.
+    { attending: attending + 1, declined: declined, pending: pending, total: guests.count + 1 }
+  end
+
   def confirm_restaurant!
-    update!(decision_state: "confirmed", confirmed_at: Time.current, status: "closed")
+    transaction do
+      update!(decision_state: "confirmed", confirmed_at: Time.current, status: "closed")
+      voting_participants.update_all(attendance: "pending")
+    end
   end
 
   def decision_signature
     selected = candidates.find_by(selected: true)
     votes = selected ? selected.candidate_votes.where(participant_id: voting_participants.select(:id)) : CandidateVote.none
-    [status, decision_state, decision_round, matches_found_at&.to_i, selected&.id, votes.count, votes.where(approved: true).count].join(":")
+    rsvps = voting_participants.where(attendance: %w[attending declined])
+    [status, decision_state, decision_round, matches_found_at&.to_i, selected&.id, votes.count,
+     votes.where(approved: true).count, rsvps.where(attendance: "attending").count, rsvps.where(attendance: "declined").count].join(":")
   end
 
   JOIN_CODE_PREFIX = "SWIPE".freeze
@@ -72,12 +86,10 @@ class Nomikai < ApplicationRecord
   validate :coordinates_for_map_location
 
   def coordinates_for_map_location
-    if area == "Selected on map" && (latitude.nil? || longitude.nil?)
-      errors.add(:area, "requires a meeting point")
-    end
-    if latitude.nil? != longitude.nil?
-      errors.add(:area, "requires both coordinates")
-    end
+    errors.add(:area, "requires a meeting point") if area == "Selected on map" && (latitude.nil? || longitude.nil?)
+    return unless latitude.nil? != longitude.nil?
+
+    errors.add(:area, "requires both coordinates")
   end
   validates :group_size, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 50 }
   validates :budget_per_person, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
