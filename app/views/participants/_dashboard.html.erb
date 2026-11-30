@@ -57,6 +57,16 @@
         </div>
       </section>
 
+      <% if @nomikai.confirmed? && @participant.attendance.present? %>
+        <section class="participant-decision" aria-label="Your RSVP">
+          <h2>Will you be there?</h2>
+          <div class="participant-vote-actions">
+            <%= button_to "Attending", rsvp_participant_path(@participant.token), method: :patch, params: { attendance: "attending" }, class: "participant-vote-button participant-vote-button--approve" %>
+            <%= button_to "Not attending", rsvp_participant_path(@participant.token), method: :patch, params: { attendance: "declined" }, class: "participant-vote-button participant-vote-button--alternative" %>
+          </div>
+        </section>
+      <% end %>
+
       <% if voting %>
         <section class="participant-decision" aria-label="Your vote">
           <% if voted %>
