@@ -62,4 +62,36 @@ body:has(.participant-waiting) { background: $background-cream; }
   p { color: #666; font-size: 14px; margin: 0; }
 }
 @keyframes sb-match-spin { to { transform: rotate(360deg); } }
+// Table-setting loader for the "Finding your matches" overlay.
+// Ink strokes; the only color is the existing paprika accent (steam + plate tint).
+.match-loading { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: sb-match-fade .25s var(--sb-motion-ease, ease-out) both; }
+.match-loading__art { display: block; width: 168px; height: auto; margin: 0 auto 22px; color: #171717; overflow: visible; }
+.match-loading__art * { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.match-loading__draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: sb-match-draw .7s var(--sb-motion-ease, ease-out) forwards; }
+.match-loading__plate-inner { animation-delay: .45s; }
+.match-loading__fork-line { animation-delay: .85s; }
+.match-loading__spoon-line { animation-delay: 1.05s; }
+.match-loading__art .match-loading__tint { stroke: none; fill: var(--sb-paprika-tint, #fbece5); opacity: 0; animation: sb-match-show .5s ease-out 1.2s forwards; }
+.match-loading__art .match-loading__shadow { stroke: none; fill: #171717; opacity: 0; animation: sb-match-shadow .6s ease-out .3s forwards; }
+.match-loading__art .match-loading__steam path { stroke: var(--sb-paprika, #c94627); stroke-width: 2.25; }
+.match-loading__steam { opacity: 0; animation: sb-match-steam 2.2s ease-in-out 1.7s infinite; }
+.match-loading__steam path:nth-child(2) { animation: inherit; animation-delay: 1.95s; }
+.match-loading__fork, .match-loading__spoon { transform-box: fill-box; transform-origin: 50% 100%; }
+.match-loading__fork { animation: sb-match-tilt-l 2s ease-in-out 2s infinite; }
+.match-loading__spoon { animation: sb-match-tilt-r 2s ease-in-out 2s infinite; }
+@keyframes sb-match-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sb-match-draw { to { stroke-dashoffset: 0; } }
+@keyframes sb-match-show { to { opacity: 1; } }
+@keyframes sb-match-shadow { to { opacity: .07; } }
+@keyframes sb-match-steam { 0% { opacity: 0; transform: translateY(6px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px); } }
+@keyframes sb-match-tilt-l { 0%, 60%, 100% { transform: rotate(0); } 30% { transform: rotate(5deg); } }
+@keyframes sb-match-tilt-r { 0%, 60%, 100% { transform: rotate(0); } 30% { transform: rotate(-5deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .match-loading, .match-loading__draw, .match-loading__tint, .match-loading__shadow { animation: none; }
+  .match-loading__draw { stroke-dashoffset: 0; }
+  .match-loading__art .match-loading__tint { opacity: 1; }
+  .match-loading__art .match-loading__shadow { opacity: .07; }
+  .match-loading__fork, .match-loading__spoon, .match-loading__steam { animation: none; }
+  .match-loading__steam { opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) { .match-loading__spinner { animation: none; } }
