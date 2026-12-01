@@ -1,10 +1,8 @@
 <%# Back/forward must refetch: a cached snapshot shows a thrown card or a stale preferences form. %>
 <% turbo_exempts_page_from_cache %>
-<div class="container swipes-page" data-controller="swipe" data-action="turbo:submit-end->swipe#submitted">
+<div class="container swipes-page" data-controller="swipe" data-swipe-deck-key="<%= participant_swipes_path(@participant.token) %>" data-action="turbo:submit-end->swipe#submitted turbo:before-render@document->swipe#beforeRender">
   <% if @current_card.present? %>
     <% card = @current_card.vibe_card %>
-    <% vibe_labels = { "casual" => "Casual", "lively" => "Lively", "cozy" => "Cozy", "luxury" => "Upscale", "modern" => "Modern", "traditional" => "Traditional", "privacy" => "Private", "outdoor" => "Outdoor" } %>
-    <% vibe_tags = vibe_labels.filter_map { |key, label| score = (card.vibe_scores || {})[key].to_f; [label, score] if score >= 65 }.sort_by { |label, score| [-score, label] }.first(3).map(&:first) %>
     <% current_number = [@completed_count + 1, @total_cards].min %>
 
     <main class="swipe-experience swipe-experience--cinema" data-controller="swipe-tutorial">
@@ -37,44 +35,34 @@
         <div class="swipe-card-shadow swipe-card-shadow--back" aria-hidden="true"></div>
         <div class="swipe-card-shadow swipe-card-shadow--front" aria-hidden="true"></div>
 
+        <% if @next_card.present? %>
+          <article class="swipe-card swipe-card--preview" aria-hidden="true" inert data-swipe-target="preview" data-swipe-card-id="<%= @next_card.id %>">
+            <%= render "swipes/card_content", card: @next_card.vibe_card, preview: true %>
+          </article>
+        <% end %>
+
         <article
           class="swipe-card"
           data-swipe-target="card"
+          data-swipe-card-id="<%= @current_card.id %>"
           data-action="pointerdown->swipe#start pointermove->swipe#move pointerup->swipe#finish pointercancel->swipe#cancel">
           <div class="swipe-stamp swipe-stamp--like" data-swipe-target="likeStamp" aria-hidden="true">LIKE</div>
           <div class="swipe-stamp swipe-stamp--nope" data-swipe-target="dislikeStamp" aria-hidden="true">PASS</div>
 
-          <div class="swipe-card__stage">
-            <% if card.image_url.present? %>
-              <%= image_tag card.image_url, class: "swipe-card__image", alt: card.title, draggable: false, data: { swipe_target: "image", action: "load->swipe#fitImage" } %>
-            <% else %>
-              <i class="fa-regular fa-image swipe-card__placeholder" aria-hidden="true"></i>
-            <% end %>
-          </div>
-
-          <div class="swipe-card__content">
-            <h2><%= card.title %></h2>
-            <% if vibe_tags.any? %>
-              <div class="swipe-card__tags" aria-label="Vibe characteristics">
-                <% vibe_tags.each do |tag| %>
-                  <span class="swipe-card__vibe"><%= tag %></span>
-                <% end %>
-              </div>
-            <% end %>
-          </div>
+          <%= render "swipes/card_content", card: card, preview: false %>
         </article>
       </div>
 
       <div class="swipe-buttons">
-        <%= button_to participant_swipes_path(@participant.token), method: :post, params: { nomikai_vibe_card_id: @current_card.id, liked: false }, class: "swipe-action swipe-action--pass", data: { swipe_target: "dislikeButton" }, aria: { label: "Pass on #{card.title}" } do %>
+        <%= button_to participant_swipes_path(@participant.token), method: :post, params: { nomikai_vibe_card_id: @current_card.id, liked: false }, class: "swipe-action swipe-action--pass", data: { swipe_target: "dislikeButton", action: "click->swipe#choose" }, aria: { label: "Pass on #{card.title}" } do %>
           <i class="fa-solid fa-xmark" aria-hidden="true"></i><span>Pass</span>
         <% end %>
-        <%= button_to participant_swipes_path(@participant.token), method: :post, params: { nomikai_vibe_card_id: @current_card.id, liked: true }, class: "swipe-action swipe-action--like", data: { swipe_target: "likeButton" }, aria: { label: "Like #{card.title}" } do %>
+        <%= button_to participant_swipes_path(@participant.token), method: :post, params: { nomikai_vibe_card_id: @current_card.id, liked: true }, class: "swipe-action swipe-action--like", data: { swipe_target: "likeButton", action: "click->swipe#choose" }, aria: { label: "Like #{card.title}" } do %>
           <i class="fa-solid fa-heart" aria-hidden="true"></i><span>Like</span>
         <% end %>
       </div>
 
-      <p class="swipe-instruction swipe-instruction--cinema">Swipe left to pass · Swipe right to like</p>
+      <p class="swipe-instruction swipe-instruction--cinema" data-swipe-target="status" role="status">Swipe left to pass · Swipe right to like</p>
 
       <%= render "swipes/tutorial" %>
     </main>

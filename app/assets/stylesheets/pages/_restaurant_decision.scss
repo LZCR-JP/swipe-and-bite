@@ -90,3 +90,23 @@
 .plan-time-picker__radio:focus-visible + .plan-time-picker__tile { outline: 2px solid #171717; outline-offset: 3px; }
 .plan-time-picker__submit { width: 100%; margin-top: 16px; }
 @media (max-width: 320px) { .plan-time-picker__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+// Confirmation is a plan milestone, not a restaurant reservation.
+.confirmation-celebration::backdrop { background: rgba(23, 17, 14, .64); }
+.confirmation-celebration[open] { animation: sb-confirm-in .28s cubic-bezier(.2,.75,.3,1) both; }
+.confirmation-celebration__body { padding: 20px 16px 14px; background: linear-gradient(180deg, #fbece5 0, #fff 210px); }
+.confirmation-celebration__check { width: 48px; height: 48px; font-size: 23px; background: #c94627; margin-bottom: 12px; box-shadow: 0 0 0 5px #f5d6c9; }
+.confirmation-celebration[open] .confirmation-celebration__check { animation: sb-confirm-check .38s .08s cubic-bezier(.2,.8,.25,1.2) both; }
+.confirmation-celebration__photo { margin: 12px 0 0; }
+.confirmation-celebration__photo img { height: auto; aspect-ratio: 4 / 3; display: block; object-fit: cover; }
+.confirmation-celebration h3 { margin-top: 12px; }
+.confirmation-celebration .confirmation-celebration__schedule { background: #fbece5; color: #8f301b; font-size: 15px; font-weight: 700; padding: 10px; border-radius: 12px; }
+.confirmation-celebration .confirmation-celebration__schedule[hidden] { display: none; }
+.confirmation-celebration__button { background: #c94627; margin-top: 14px; }
+.confirmation-celebration__button:hover { background: #a9361d; }
+.confirmation-celebration__confetti span { top: 44px; width: 6px; height: 10px; animation-duration: .95s; }
+@keyframes sb-confirm-in { from { transform: translateY(10px) scale(.98); } to { transform: translateY(0) scale(1); } }
+@keyframes sb-confirm-check { from { transform: scale(.72); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .confirmation-celebration[open], .confirmation-celebration[open] .confirmation-celebration__check { animation: none; }
+}
