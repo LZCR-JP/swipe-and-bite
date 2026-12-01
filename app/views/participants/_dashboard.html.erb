@@ -90,7 +90,7 @@
       <% if voting %>
         <section class="participant-decision" aria-label="Your vote">
           <% if voted %>
-            <div class="participant-decision__saved" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Your vote: <strong><%= @candidate_vote.approved? ? "I'm in" : "Another option" %></strong></span></div>
+            <div class="participant-decision__saved" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span>Your vote: <strong><%= @candidate_vote.approved? ? "Approved this restaurant" : "Another option" %></strong></span></div>
             <% eligible_count = @nomikai.voting_participants.count %>
             <% votes_count = @selected_candidate.candidate_votes.where(participant_id: @nomikai.voting_participants.select(:id)).count %>
             <div class="participant-decision__progress"><span>Votes submitted</span><strong><%= votes_count %> / <%= eligible_count %></strong></div>
@@ -103,7 +103,7 @@
             <% if @nomikai.time_mode == "vote" %><p><strong><%= @nomikai.schedule_label %></strong></p><% end %>
             <div class="participant-vote-actions">
               <%= button_to participant_candidate_votes_path(@participant.token), method: :post, params: { candidate_id: @selected_candidate.id, approved: true, decision_round: @nomikai.decision_round }, class: "participant-vote-button participant-vote-button--approve" do %>
-                <i class="fa-solid fa-check" aria-hidden="true"></i> I'm in
+                <i class="fa-solid fa-check" aria-hidden="true"></i> Approve this restaurant
               <% end %>
               <%= button_to participant_candidate_votes_path(@participant.token), method: :post, params: { candidate_id: @selected_candidate.id, approved: false, decision_round: @nomikai.decision_round }, class: "participant-vote-button participant-vote-button--alternative" do %>
                 Another option
