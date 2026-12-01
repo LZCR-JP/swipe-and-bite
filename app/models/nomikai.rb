@@ -36,6 +36,10 @@ class Nomikai < ApplicationRecord
     participants.where(user_id: nil).or(participants.where.not(user_id: user_id))
   end
 
+  def host_name
+    user.name.presence || user.email.split("@").first
+  end
+
   def all_votes_received?
     selected = candidates.find_by(selected: true)
     eligible = voting_participants
@@ -96,6 +100,7 @@ class Nomikai < ApplicationRecord
     errors.add(:area, "requires both coordinates")
   end
   validates :group_size, numericality: { only_integer: true, greater_than: 0, less_than_or_equal_to: 50 }
+  validate :group_size_cannot_be_less_than_current_participant_count, if: :group_size_changed?
   validates :budget_per_person, numericality: { only_integer: true, greater_than: 0 }, allow_nil: true
   validates :latitude, numericality: { greater_than_or_equal_to: -90, less_than_or_equal_to: 90 }, allow_nil: true
   validates :longitude, numericality: { greater_than_or_equal_to: -180, less_than_or_equal_to: 180 }, allow_nil: true
@@ -210,6 +215,10 @@ class Nomikai < ApplicationRecord
     end
   end
 
+  def current_participant_count
+    participants.count + (participants.exists?(user_id: user_id) ? 0 : 1)
+  end
+
   private
 
   def set_default_name
@@ -220,5 +229,13 @@ class Nomikai < ApplicationRecord
 
   def assign_join_code
     self.join_code ||= self.class.generate_join_code
+  end
+
+  def group_size_cannot_be_less_than_current_participant_count
+    return unless persisted? && collecting_swipes?
+    return if group_size.nil?
+    return if group_size.to_i >= current_participant_count
+
+    errors.add(:group_size, "cannot be smaller than the number of people already in the plan")
   end
 end

@@ -167,11 +167,7 @@ class ParticipantsController < ApplicationController
   # The host owns one group slot even before their participant record is created.
   # Called again inside the gathering lock before creating a new participant.
   def participant_capacity_available?
-    participants = @nomikai.participants
-    joined_count = participants.count
-    host_has_record = participants.exists?(user_id: @nomikai.user_id)
-    effective_count = joined_count + (host_has_record ? 0 : 1)
-    effective_count < @nomikai.group_size.to_i
+    @nomikai.current_participant_count < @nomikai.group_size.to_i
   end
 
   def render_unavailable(message, status:)

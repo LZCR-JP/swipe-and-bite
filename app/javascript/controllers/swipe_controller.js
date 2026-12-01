@@ -83,6 +83,16 @@ export default class extends Controller {
     }, duration)
   }
 
+  // Turbo fires this on the form after each submission. On success the page
+  // navigates away; on failure bring the card back so the guest can retry.
+  submitted(event) {
+    if (event.detail.success) return
+
+    window.clearTimeout(this.submitTimer)
+    this.submitting = false
+    if (this.hasCardTarget) this.resetCard()
+  }
+
   resetCard() {
     this.dragging = false
     this.pointerId = null

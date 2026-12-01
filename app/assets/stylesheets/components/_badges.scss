@@ -1,0 +1,41 @@
+// Status badges — rendered via app/views/shared/_status_badge.html.erb
+// Each variant pairs color with an icon + text, so color is never the only signal.
+// Text is darkened from the base token so small labels stay above 4.5:1 contrast
+// against the light background.
+
+@mixin status-badge-variant($base, $light) {
+  color: darken($base, 10%);
+  background-color: $light;
+  border-color: rgba($base, 0.25);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.25em 0.65em;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  vertical-align: middle;
+
+  i {
+    font-size: 0.9em;
+  }
+
+  &--confirmed,
+  &--attending {
+    @include status-badge-variant($success, $success-light);
+  }
+
+  &--pending {
+    @include status-badge-variant($neutral, $neutral-light);
+  }
+
+  &--declined {
+    @include status-badge-variant($danger, $danger-light);
+  }
+}

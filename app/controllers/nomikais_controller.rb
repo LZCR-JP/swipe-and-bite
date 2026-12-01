@@ -58,6 +58,12 @@ class NomikaisController < ApplicationController
       return
     end
     @participants = @nomikai.participants.order(:created_at)
+    @attending_participants = @nomikai.voting_participants.attending.order(:created_at).load
+    @attending_count = @attending_participants.size + 1
+    # The host fills the first of 5 visible rows; the rest go behind "Show all".
+    @attending_shown = @attending_participants.first(4)
+    @attending_hidden = @attending_participants.drop(4)
+    @declined_participants = @nomikai.voting_participants.declined.order(:created_at).load
     @selected_candidate = @nomikai.candidates
                                   .includes(:venue, :candidate_votes)
                                   .find_by(selected: true)
@@ -99,7 +105,14 @@ class NomikaisController < ApplicationController
 
   def new
     @ongoing_gathering = current_user.nomikais.ongoing.includes(:participants).first
-    @nomikai = Nomikai.new(scheduled_date: Nomikai.today_in_japan, time_mode: "fixed", start_time: "19:00")
+
+    return redirect_to nomikai_path(@ongoing_gathering), status: :see_other if @ongoing_gathering
+
+    @nomikai = Nomikai.new(
+      scheduled_date: Nomikai.today_in_japan,
+      time_mode: "fixed",
+      start_time: "19:00"
+    )
   end
 
   def create
@@ -136,7 +149,12 @@ class NomikaisController < ApplicationController
     @nomikai = current_user.nomikais.find(params[:id])
     return redirect_to nomikai_path(@nomikai), status: :see_other unless @nomikai.collecting_swipes?
 
-    if @nomikai.update(nomikai_params)
+    updated = false
+    @nomikai.with_lock do
+      updated = @nomikai.update(nomikai_params)
+    end
+
+    if updated
       redirect_to nomikai_path(@nomikai),
                   notice: "Gathering successfully updated."
     else
@@ -278,14 +296,17 @@ class NomikaisController < ApplicationController
         if mode == "vote" || !guests.exists?
           chosen = params[:start_time].to_s
           unless @nomikai.time_slots.include?(chosen)
-            return redirect_to candidate_decision_nomikai_path(@nomikai, candidate_id: candidate.id), status: :see_other, alert: "Choose a valid start time."
+            return redirect_to candidate_decision_nomikai_path(@nomikai, candidate_id: candidate.id),
+                               status: :see_other, alert: "Choose a valid start time."
           end
+
           @nomikai.start_time = chosen
         else
           unless @nomikai.decision_state == "voting" && @nomikai.all_votes_received? &&
                  candidate.reload.selected? && @nomikai.time_slots.include?(@nomikai.start_time) &&
                  (params[:start_time].blank? || params[:start_time] == @nomikai.start_time)
-            return redirect_to nomikai_path(@nomikai), status: :see_other, alert: "Ask participants to vote on the restaurant and time before confirming."
+            return redirect_to nomikai_path(@nomikai), status: :see_other,
+                                                       alert: "Ask participants to vote on the restaurant and time before confirming."
           end
         end
       end

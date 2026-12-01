@@ -1,4 +1,7 @@
 class SwipesController < ApplicationController
+  CLOSED_MESSAGE = "Swiping has closed for this plan, so your latest answers weren't saved.".freeze
+  ALREADY_SAVED_MESSAGE = "Your preferences were already saved.".freeze
+
   before_action :set_participant
   before_action :ensure_open
 
@@ -17,20 +20,16 @@ class SwipesController < ApplicationController
       id: @participant.swipes.select(:nomikai_vibe_card_id)
     ).first
 
-    if @current_card.nil? && @participant.completed_at.present?
-      redirect_to completion_path, status: :see_other
-    end
+    return unless @current_card.nil? && @participant.completed_at.present?
+
+    redirect_to completion_path, status: :see_other
   end
 
   def create
     @nomikai.with_lock do
-      unless @nomikai.collecting_swipes?
-        return redirect_to completion_path, status: :see_other
-      end
+      return redirect_to completion_path, status: :see_other, alert: CLOSED_MESSAGE unless @nomikai.collecting_swipes?
 
-      if @participant.reload.completed_at.present?
-        return redirect_to completion_path, status: :see_other
-      end
+      return redirect_to completion_path, status: :see_other if @participant.reload.completed_at.present?
 
       card = @nomikai.nomikai_vibe_cards.find(
         params[:nomikai_vibe_card_id]
@@ -53,40 +52,67 @@ class SwipesController < ApplicationController
   end
 
   def finish
-    finished = false
-    @nomikai.with_lock do
+    outcome = @nomikai.with_lock do
+      @nomikai.reload
       @participant.reload
-      if @nomikai.collecting_swipes? && @nomikai.nomikai_vibe_cards.exists? &&
-          !@nomikai.nomikai_vibe_cards.where.not(id: @participant.swipes.select(:nomikai_vibe_card_id)).exists?
-        unless @participant.completed_at.present?
-          preferences = params.fetch(:participant, ActionController::Parameters.new).permit(:non_drinker, :other_restrictions, restrictions: [], available_times: [])
-          restrictions = Array(preferences[:restrictions]) & Participant::DIETARY_RESTRICTIONS
-          other = preferences[:other_restrictions].to_s.strip[0, 300]
-          restrictions << "Other: #{other}" if other.present?
-          schedule = {}
-          if @nomikai.time_mode == "vote" && !@participant.host?
-            slots = preferences[:available_times]
-            return head :unprocessable_entity unless slots.is_a?(Array)
-            slots = slots.reject(&:blank?).uniq
-            return head :unprocessable_entity unless (slots - @nomikai.time_slots).empty?
-            schedule = { available_times: slots.sort, time_vote_submitted_at: Time.current }
-          end
-          @participant.update!(
-            **schedule,
-            restrictions: restrictions,
-            non_drinker: ActiveModel::Type::Boolean.new.cast(preferences[:non_drinker]) == true,
-            completed_at: Time.current
-          )
+
+      if @participant.completed_at.present?
+        :already_saved
+      elsif !@nomikai.collecting_swipes?
+        :closed
+      elsif @nomikai.nomikai_vibe_cards.exists? &&
+            !@nomikai.nomikai_vibe_cards.where.not(id: @participant.swipes.select(:nomikai_vibe_card_id)).exists?
+
+        preferences = params.fetch(:participant, ActionController::Parameters.new).permit(
+          :non_drinker,
+          :other_restrictions,
+          restrictions: [],
+          available_times: []
+        )
+
+        restrictions = Array(preferences[:restrictions]) & Participant::DIETARY_RESTRICTIONS
+        other = preferences[:other_restrictions].to_s.strip[0, 300]
+        restrictions << "Other: #{other}" if other.present?
+
+        schedule = {}
+
+        if @nomikai.time_mode == "vote" && !@participant.host?
+          slots = preferences[:available_times]
+          next :invalid_schedule unless slots.is_a?(Array)
+
+          slots = slots.reject(&:blank?).uniq
+          next :invalid_schedule unless (slots - @nomikai.time_slots).empty?
+
+          schedule = {
+            available_times: slots.sort,
+            time_vote_submitted_at: Time.current
+          }
         end
-        finished = true
+
+        @participant.update!(
+          **schedule,
+          restrictions: restrictions,
+          non_drinker: ActiveModel::Type::Boolean.new.cast(preferences[:non_drinker]) == true,
+          completed_at: Time.current
+        )
+
+        :saved
+      else
+        :swipes_remaining
       end
     end
-    if finished
+
+    case outcome
+    when :saved
       redirect_to completion_path, status: :see_other
-    elsif @nomikai.collecting_swipes?
-      redirect_to participant_swipes_path(@participant.token), status: :see_other
+    when :already_saved
+      redirect_to completion_path, status: :see_other, notice: ALREADY_SAVED_MESSAGE
+    when :closed
+      redirect_to completion_path, status: :see_other, alert: CLOSED_MESSAGE
+    when :invalid_schedule
+      head :unprocessable_entity
     else
-      redirect_to completion_path, status: :see_other
+      redirect_to participant_swipes_path(@participant.token), status: :see_other
     end
   end
 
@@ -112,6 +138,14 @@ class SwipesController < ApplicationController
   def ensure_open
     return if @nomikai.collecting_swipes?
 
-    redirect_to completion_path, status: :see_other
+    # Writes are skipped here, so say so instead of silently dropping the guest's answers.
+    # A completed guest lost nothing and gets the finish action's "already saved" handling.
+    if action_name == "finish" && @participant.completed_at.present?
+      redirect_to completion_path, status: :see_other, notice: ALREADY_SAVED_MESSAGE
+    elsif request.post?
+      redirect_to completion_path, status: :see_other, alert: CLOSED_MESSAGE
+    else
+      redirect_to completion_path, status: :see_other
+    end
   end
 end

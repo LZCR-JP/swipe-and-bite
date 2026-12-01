@@ -32,7 +32,7 @@ export default class extends Controller {
       this.panelTarget.innerHTML = result.html
       this.signatureValue = result.signature
       if (expanded) this.panelTarget.querySelector("details")?.setAttribute("open", "")
-      this.announcementTarget.textContent = `${result.guest_joined} of ${result.guest_total} guests joined, ${result.completed} of ${result.total} swipes completed.`
+      this.announcementTarget.textContent = `${result.guest_joined + 1} of ${result.total} joined, host included,${result.completed} of ${result.total} people finished swiping.`
     } catch (error) {
       // Retry on the next poll; the existing view remains usable.
     } finally {

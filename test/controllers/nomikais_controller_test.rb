@@ -9,8 +9,7 @@ class NomikaisControllerTest < ActionDispatch::IntegrationTest
 
   test "ongoing gathering blocks another create" do
     get new_nomikai_path
-    assert_response :success
-    assert_select ".ongoing-card", count: 1
+    assert_redirected_to nomikai_path(@gathering)
     assert_no_difference "Nomikai.count" do
       post nomikais_path, params: { nomikai: { area: "Ginza", group_size: 4, meal_period: "lunch", budget_per_person: 3000 } }
     end
@@ -76,7 +75,7 @@ class NomikaisControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select 'button[data-action="invite-share#share"]', text: /Share invite/
     assert_select '.plan-crew__avatar.is-empty', count: 3
-    assert_select '.plan-crew .host-lobby__section-head p', text: '0 / 3 joined'
+    assert_select '.plan-crew .host-lobby__section-head p', text: '1 of 4 joined · host included'
     assert_select '.plan-crew__caption strong', text: 'Waiting for 3 friends to join'
     assert_select '.plan-crew .host-lobby__progress-label strong', text: '0 / 4'
     assert_select 'button.host-lobby__primary[disabled]', text: 'Find restaurants'
@@ -97,9 +96,37 @@ class NomikaisControllerTest < ActionDispatch::IntegrationTest
     @gathering.participants.create!(user: @host, nickname: @host.name, completed_at: Time.current)
     get nomikai_path(@gathering)
     assert_select '.plan-crew__avatar.is-empty', count: 2
-    assert_select '.plan-crew .host-lobby__section-head p', text: '1 / 3 joined'
+    assert_select '.plan-crew .host-lobby__section-head p', text: '2 of 4 joined · host included'
     assert_select '.plan-crew__caption strong', text: 'Waiting for 2 friends to join'
     assert_select '.plan-crew .host-lobby__progress-label strong', text: '2 / 4'
+  end
+
+  test "host starting swipes before any guest still counts as one joined" do
+    post start_host_swipes_nomikai_path(@gathering)
+    assert @gathering.participants.exists?(user: @host)
+
+    get nomikai_path(@gathering)
+    assert_select '.plan-crew .host-lobby__section-head p', text: '1 of 4 joined · host included'
+    assert_select '.plan-crew__avatar.is-host', count: 1
+    assert_select '.plan-crew__avatar.is-empty', count: 3
+  end
+
+  test "confirmed page lists guests who can't attend" do
+    venue = Venue.create!(google_place_id: "test-declined-venue", name: "Test Izakaya", primary_type: "Izakaya")
+    @gathering.candidates.create!(venue: venue, selected: true)
+    @gathering.update!(matches_found_at: Time.current)
+    haruto = @gathering.participants.create!(nickname: "Haruto", completed_at: Time.current)
+    yui = @gathering.participants.create!(nickname: "Yui", completed_at: Time.current)
+    @gathering.confirm_restaurant!
+    haruto.update!(attendance: "attending", attendance_responded_at: Time.current)
+    yui.update!(attendance: "declined", attendance_responded_at: Time.current)
+
+    get nomikai_path(@gathering)
+    assert_response :success
+    assert_select "h2#declined-heading", text: "Can't attend (1)"
+    assert_select "section[aria-labelledby=declined-heading] details .host-lobby__person strong", text: "Yui"
+    assert_select "section[aria-labelledby=attending-heading] .host-lobby__person strong", text: "Yui", count: 0
+    assert_select ".host-lobby__rsvp-count", text: /can't attend/, count: 0
   end
 
 end

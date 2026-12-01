@@ -27,7 +27,7 @@
     <% if @selected_candidate.present? %>
       <div class="participant-focus-heading" aria-live="polite">
         <% if @nomikai.confirmed? %>
-          <span class="participant-focus-heading__status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Confirmed</span>
+          <%= render "shared/status_badge", status: "confirmed", label: "Restaurant confirmed" %>
           <h1>It's confirmed!</h1>
           <% if @nomikai.schedule_label %><p><strong><%= @nomikai.schedule_label %></strong></p><% end %>
           <p><span class="sb-emoji" aria-hidden="true">🎉</span> See you there.</p>
@@ -64,11 +64,23 @@
 
       <% if @nomikai.confirmed? && @participant.attendance.present? %>
         <section class="participant-decision" aria-label="Your RSVP">
-          <h2>Will you be there?</h2>
-          <div class="participant-vote-actions">
-            <%= button_to "Attending", rsvp_participant_path(@participant.token), method: :patch, params: { attendance: "attending" }, class: "participant-vote-button participant-vote-button--approve" %>
-            <%= button_to "Not attending", rsvp_participant_path(@participant.token), method: :patch, params: { attendance: "declined" }, class: "participant-vote-button participant-vote-button--alternative" %>
-          </div>
+          <% if @participant.attendance == "pending" %>
+            <h2>Will you be there?</h2>
+            <p><%= render "shared/status_badge", status: "pending", label: "RSVP needed" %></p>
+            <div class="participant-vote-actions">
+              <%= button_to "Attending", rsvp_participant_path(@participant.token), method: :patch, params: { attendance: "attending" }, class: "participant-vote-button participant-vote-button--approve" %>
+              <%= button_to "Can't attend", rsvp_participant_path(@participant.token), method: :patch, params: { attendance: "declined" }, class: "participant-vote-button participant-vote-button--alternative" %>
+            </div>
+          <% else %>
+            <% going = @participant.attendance == "attending" %>
+            <div class="participant-decision__saved" role="status">
+              <span>Your RSVP:</span>
+              <%= render "shared/status_badge", status: @participant.attendance %>
+            </div>
+            <%= button_to (going ? "Can't make it anymore" : "I can make it"), rsvp_participant_path(@participant.token), method: :patch,
+                params: { attendance: (going ? "declined" : "attending") },
+                class: "participant-vote-button participant-vote-button--alternative mt-2" %>
+          <% end %>
         </section>
       <% end %>
 
@@ -110,6 +122,12 @@
         <% elsif @nomikai.ongoing? && @participant.completed_at.present? %>
           <h2 id="participant-pick-title">Swipes complete</h2>
           <p>Your preferences are saved. Waiting for the host to find restaurants.</p>
+        <% elsif @nomikai.ongoing? && @swipes.any? %>
+          <h2 id="participant-pick-title">Almost done.</h2>
+          <p>Your preferences aren't sent yet. Finish up so the host can see them.</p>
+          <%= link_to participant_swipes_path(@participant.token), class: "participant-primary-link" do %>
+            Continue <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          <% end %>
         <% elsif @nomikai.ongoing? %>
           <h2 id="participant-pick-title">Time to swipe.</h2>
           <p>Swipe to show what you like.</p>

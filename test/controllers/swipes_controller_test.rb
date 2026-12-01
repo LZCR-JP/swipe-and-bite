@@ -50,4 +50,99 @@ class SwipesControllerTest < ActionDispatch::IntegrationTest
     assert @participant.reload.completed_at.present?
     assert_empty @participant.restrictions
   end
+
+  test "guest goes from last swipe through preferences to a saved completion state" do
+    post participant_swipes_path(@participant.token), params: { nomikai_vibe_card_id: @card.id, liked: true }
+    follow_redirect!
+    assert_select "form[action='#{@finish_path}']"
+    assert_select "p.quick-entry__sub", text: /One last step/
+
+    get participant_path(@participant.token)
+    assert_select "#participant-pick-title", text: "Almost done."
+
+    post @finish_path, params: { participant: { restrictions: ["Vegan"], non_drinker: "0" } }
+    assert_redirected_to participant_path(@participant.token)
+    follow_redirect!
+    assert_select "#participant-pick-title", text: "Swipes complete"
+    assert_match "Vegan", response.body
+
+    get participant_swipes_path(@participant.token)
+    assert_redirected_to participant_path(@participant.token)
+  end
+
+  test "swipe pages are exempt from the Turbo cache so back never shows a stale card or form" do
+    get participant_swipes_path(@participant.token)
+    assert_select "meta[name='turbo-cache-control'][content='no-cache']", count: 1
+
+    @participant.swipes.create!(nomikai_vibe_card: @card, liked: true)
+    get participant_swipes_path(@participant.token)
+    assert_select "meta[name='turbo-cache-control'][content='no-cache']", count: 1
+  end
+
+  test "repeat finish keeps the first answers and tells the guest" do
+    @participant.swipes.create!(nomikai_vibe_card: @card, liked: true)
+    post @finish_path, params: { participant: { restrictions: ["Halal"] } }
+    completed_at = @participant.reload.completed_at
+
+    post @finish_path, params: { participant: { restrictions: ["Vegan"], non_drinker: "1" } }
+    assert_redirected_to participant_path(@participant.token)
+    assert_equal "Your preferences were already saved.", flash[:notice]
+    @participant.reload
+    assert_equal ["Halal"], @participant.restrictions
+    assert_not @participant.non_drinker?
+    assert_equal completed_at, @participant.completed_at
+  end
+
+  test "repeat finish after the plan closes still reports the saved answers, not a loss" do
+    @participant.swipes.create!(nomikai_vibe_card: @card, liked: true)
+    post @finish_path, params: { participant: { restrictions: ["Halal"] } }
+    @nomikai.update!(status: "closed")
+
+    post @finish_path, params: { participant: { restrictions: ["Vegan"] } }
+    assert_redirected_to participant_path(@participant.token)
+    assert_equal "Your preferences were already saved.", flash[:notice]
+    assert_equal ["Halal"], @participant.reload.restrictions
+  end
+
+  test "finish on a closed plan does not save and tells the guest why" do
+    @participant.swipes.create!(nomikai_vibe_card: @card, liked: true)
+    @nomikai.update!(status: "closed")
+
+    post @finish_path, params: { participant: { restrictions: ["Vegan"] } }
+    assert_redirected_to participant_path(@participant.token)
+    assert_equal SwipesController::CLOSED_MESSAGE, flash[:alert]
+    assert_nil @participant.reload.completed_at
+    assert_empty @participant.restrictions
+
+    follow_redirect!
+    assert_select "#participant-pick-title", text: "This plan has ended."
+    assert_select ".flash-toast--alert", text: SwipesController::CLOSED_MESSAGE
+  end
+
+  test "finish after matches are found does not save and tells the guest why" do
+    @participant.swipes.create!(nomikai_vibe_card: @card, liked: true)
+    @nomikai.update!(matches_found_at: Time.current)
+
+    post @finish_path, params: { participant: { restrictions: ["Vegan"] } }
+    assert_redirected_to participant_path(@participant.token)
+    assert_equal SwipesController::CLOSED_MESSAGE, flash[:alert]
+    assert_nil @participant.reload.completed_at
+  end
+
+  test "swiping on a closed plan tells the guest the answer was not saved" do
+    @nomikai.update!(status: "closed")
+
+    post participant_swipes_path(@participant.token), params: { nomikai_vibe_card_id: @card.id, liked: true }
+    assert_redirected_to participant_path(@participant.token)
+    assert_equal SwipesController::CLOSED_MESSAGE, flash[:alert]
+    assert_empty @participant.swipes.reload
+  end
+
+  test "opening swipes on a closed plan redirects without an alert" do
+    @nomikai.update!(status: "closed")
+
+    get participant_swipes_path(@participant.token)
+    assert_redirected_to participant_path(@participant.token)
+    assert_nil flash[:alert]
+  end
 end
