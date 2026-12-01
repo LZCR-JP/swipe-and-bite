@@ -59,9 +59,21 @@ class SwipesController < ApplicationController
       if @nomikai.collecting_swipes? && @nomikai.nomikai_vibe_cards.exists? &&
           !@nomikai.nomikai_vibe_cards.where.not(id: @participant.swipes.select(:nomikai_vibe_card_id)).exists?
         unless @participant.completed_at.present?
-          preferences = params.fetch(:participant, ActionController::Parameters.new).permit(:non_drinker, restrictions: [])
+          preferences = params.fetch(:participant, ActionController::Parameters.new).permit(:non_drinker, :other_restrictions, restrictions: [], available_times: [])
+          restrictions = Array(preferences[:restrictions]) & Participant::DIETARY_RESTRICTIONS
+          other = preferences[:other_restrictions].to_s.strip[0, 300]
+          restrictions << "Other: #{other}" if other.present?
+          schedule = {}
+          if @nomikai.time_mode == "vote" && !@participant.host?
+            slots = preferences[:available_times]
+            return head :unprocessable_entity unless slots.is_a?(Array)
+            slots = slots.reject(&:blank?).uniq
+            return head :unprocessable_entity unless (slots - @nomikai.time_slots).empty?
+            schedule = { available_times: slots.sort, time_vote_submitted_at: Time.current }
+          end
           @participant.update!(
-            restrictions: Array(preferences[:restrictions]) & Participant::DIETARY_RESTRICTIONS,
+            **schedule,
+            restrictions: restrictions,
             non_drinker: ActiveModel::Type::Boolean.new.cast(preferences[:non_drinker]) == true,
             completed_at: Time.current
           )

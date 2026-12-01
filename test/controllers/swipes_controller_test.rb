@@ -13,7 +13,7 @@ class SwipesControllerTest < ActionDispatch::IntegrationTest
     assert_nil @participant.reload.completed_at
     follow_redirect!
     assert_response :success
-    assert_match "Any dietary restrictions", response.body
+    assert_match "Dietary restrictions", response.body
   end
 
   test "swipe screen includes the tutorial and a replay button" do

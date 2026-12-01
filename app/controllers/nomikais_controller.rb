@@ -99,14 +99,20 @@ class NomikaisController < ApplicationController
 
   def new
     @ongoing_gathering = current_user.nomikais.ongoing.includes(:participants).first
-    @nomikai = Nomikai.new
+    @nomikai = Nomikai.new(scheduled_date: Nomikai.today_in_japan, time_mode: "fixed", start_time: "19:00")
   end
 
   def create
     current_user.with_lock do
       @ongoing_gathering = current_user.nomikais.ongoing.first
       unless @ongoing_gathering
-        @nomikai = current_user.nomikais.build(nomikai_params)
+        attributes = nomikai_params
+        attributes[:scheduled_date] = Nomikai.today_in_japan unless attributes.key?(:scheduled_date)
+        attributes[:time_mode] = "fixed" unless attributes.key?(:time_mode)
+        if attributes[:time_mode] == "fixed" && !attributes.key?(:start_time)
+          attributes[:start_time] = attributes[:meal_period] == "lunch" ? "12:00" : "19:00"
+        end
+        @nomikai = current_user.nomikais.build(attributes)
         VibeCardSelector.new(@nomikai).call if @nomikai.save
       end
     end
@@ -173,7 +179,7 @@ class NomikaisController < ApplicationController
       total: @nomikai.group_size,
       matches_ready: @nomikai.matches_ready?,
       decision_state: @nomikai.decision_state,
-      signature: @nomikai.decision_signature
+      signature: @nomikai.decision_signature(include_time_votes: true)
     }
     if params[:view] == "lobby"
       payload[:guest_joined] = people.count { |person| !person.host? }
@@ -267,6 +273,23 @@ class NomikaisController < ApplicationController
                                                                                                   alert: "No other participants to ask. Confirm the restaurant yourself."
       end
 
+      if @nomikai.time_mode == "vote"
+        guests = @nomikai.voting_participants
+        if mode == "vote" || !guests.exists?
+          chosen = params[:start_time].to_s
+          unless @nomikai.time_slots.include?(chosen)
+            return redirect_to candidate_decision_nomikai_path(@nomikai, candidate_id: candidate.id), status: :see_other, alert: "Choose a valid start time."
+          end
+          @nomikai.start_time = chosen
+        else
+          unless @nomikai.decision_state == "voting" && @nomikai.all_votes_received? &&
+                 candidate.reload.selected? && @nomikai.time_slots.include?(@nomikai.start_time) &&
+                 (params[:start_time].blank? || params[:start_time] == @nomikai.start_time)
+            return redirect_to nomikai_path(@nomikai), status: :see_other, alert: "Ask participants to vote on the restaurant and time before confirming."
+          end
+        end
+      end
+
       @nomikai.candidates.where.not(id: candidate.id).update_all(selected: false)
       candidate.update!(selected: true)
       candidate.candidate_votes.delete_all if mode == "vote"
@@ -282,7 +305,11 @@ class NomikaisController < ApplicationController
 
   def cancel_voting
     @nomikai.with_lock do
-      @nomikai.update!(decision_state: "rejected") if @nomikai.ongoing? && @nomikai.decision_state == "voting"
+      if @nomikai.ongoing? && @nomikai.decision_state == "voting"
+        attributes = { decision_state: "rejected" }
+        attributes[:start_time] = nil if @nomikai.time_mode == "vote"
+        @nomikai.update!(attributes)
+      end
     end
     redirect_to nomikai_path(@nomikai), status: :see_other
   end
@@ -296,7 +323,7 @@ class NomikaisController < ApplicationController
     return {} unless venue
 
     { restaurant: venue.name.presence || "Restaurant", address: venue.formatted_address,
-      photo_endpoint: confirmation_photo_nomikai_path(plan, format: :json) }
+      schedule: plan.schedule_label, photo_endpoint: confirmation_photo_nomikai_path(plan, format: :json) }
   end
 
   def set_nomikai
@@ -304,8 +331,11 @@ class NomikaisController < ApplicationController
   end
 
   def nomikai_params
-    params.require(:nomikai).permit(
+    allowed = params.require(:nomikai).permit(
       :name,
+      :scheduled_date,
+      :time_mode,
+      :start_time,
       :area,
       :latitude,
       :longitude,
@@ -313,5 +343,7 @@ class NomikaisController < ApplicationController
       :group_size,
       :budget_per_person
     )
+    allowed[:start_time] = nil if allowed[:time_mode] == "vote"
+    allowed
   end
 end

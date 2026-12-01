@@ -1,0 +1,14 @@
+<fieldset class="finish-availability" aria-label="Availability">
+  <legend>What time works for you?</legend>
+  <p class="finish-hint">Select all the times you can make.</p>
+  <%= hidden_field_tag "participant[available_times][]", "", id: nil %>
+  <div class="finish-availability__grid">
+    <% plan.time_slots.each do |slot| %>
+      <label class="finish-availability__slot" for="available_<%= slot.delete(':') %>">
+        <%= check_box_tag "participant[available_times][]", slot, participant.available_times.include?(slot), id: "available_#{slot.delete(':')}" %>
+        <span><%= slot %></span>
+      </label>
+    <% end %>
+  </div>
+  <p class="finish-hint finish-availability__note">None work? Leave them unselected.</p>
+</fieldset>

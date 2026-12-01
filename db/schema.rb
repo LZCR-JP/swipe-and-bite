@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_021750) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_080000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -84,6 +84,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_021750) do
     t.string "decision_state", default: "pending", null: false
     t.integer "decision_round", default: 0, null: false
     t.datetime "confirmed_at"
+    t.string "time_mode"
+    t.string "start_time"
     t.index ["join_code"], name: "index_nomikais_on_join_code", unique: true
     t.index ["share_token"], name: "index_nomikais_on_share_token", unique: true
     t.index ["user_id"], name: "index_nomikais_on_user_id"
@@ -104,6 +106,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_021750) do
     t.bigint "user_id"
     t.string "attendance"
     t.datetime "attendance_responded_at"
+    t.jsonb "available_times", default: [], null: false
+    t.datetime "time_vote_submitted_at"
     t.index ["invitation_id"], name: "index_participants_on_invitation_id", unique: true
     t.index ["nomikai_id", "user_id"], name: "index_participants_one_per_account", unique: true, where: "(user_id IS NOT NULL)"
     t.index ["nomikai_id"], name: "index_participants_on_nomikai_id"

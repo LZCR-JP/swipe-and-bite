@@ -65,3 +65,28 @@
 @keyframes celebration-enter { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: scale(1); } }
 @keyframes confetti-pop { 0% { opacity: 1; transform: translate(0,0) rotate(0); } 65% { opacity: 1; transform: translate(var(--dx),var(--dy)) rotate(var(--spin)); } 100% { opacity: 0; transform: translate(var(--dx),calc(var(--dy) + 150px)) rotate(var(--spin)); } }
 @media (prefers-reduced-motion: reduce) { .confirmation-celebration[open], .confirmation-celebration__confetti span { animation: none; } }
+
+// Host: choose a proposed time after selecting a restaurant.
+.plan-time-picker { margin: 20px 0; }
+.plan-time-picker__summary, .plan-time-picker__hint { color: #666; font-size: 13px; margin: 0 0 12px; }
+.plan-time-picker__fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+.plan-time-picker__fieldset legend { float: none; font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.plan-time-picker__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.plan-time-picker__option { display: block; position: relative; margin: 0; cursor: pointer; }
+.plan-time-picker__radio { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.plan-time-picker__tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 76px; height: 100%; gap: 3px; padding: 10px 3px;
+  border: 1px solid #ddd; border-radius: 14px; background: #fff; color: #171717;
+  text-align: center; box-sizing: border-box;
+}
+.plan-time-picker__tile strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+.plan-time-picker__count { font-size: 11px; color: #666; white-space: nowrap; }
+.plan-time-picker__top { font-size: 10px; font-weight: 700; color: #237448; }
+.plan-time-picker__option--top .plan-time-picker__tile { background: #eef8f0; border-color: #8bbb9a; }
+.plan-time-picker__radio:checked + .plan-time-picker__tile { border-color: #171717; box-shadow: inset 0 0 0 1px #171717; background: #171717; color: #fff; }
+.plan-time-picker__radio:checked + .plan-time-picker__tile .plan-time-picker__count,
+.plan-time-picker__radio:checked + .plan-time-picker__tile .plan-time-picker__top { color: #fff; }
+.plan-time-picker__radio:focus-visible + .plan-time-picker__tile { outline: 2px solid #171717; outline-offset: 3px; }
+.plan-time-picker__submit { width: 100%; margin-top: 16px; }
+@media (max-width: 320px) { .plan-time-picker__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -1,0 +1,18 @@
+<section class="border rounded-3 p-3 my-3" aria-label="Plan schedule">
+  <%= f.label :scheduled_date, "Event date", class: "form-label fw-semibold" %>
+  <%= f.date_field :scheduled_date, value: @nomikai.scheduled_date || Nomikai.today_in_japan, min: Nomikai.today_in_japan, required: true, class: "form-control mb-3" %>
+  <fieldset>
+    <legend class="fs-6 fw-semibold">Time preference</legend>
+    <% [["fixed", "Set a time", "Choose a fixed start time."], ["vote", "Vote on a time", "Find a time that works for everyone."]].each do |mode, label, description| %>
+      <label class="d-flex align-items-start gap-2 border rounded-3 p-2 mb-2">
+        <%= f.radio_button :time_mode, mode, checked: (@nomikai.time_mode.presence || "fixed") == mode, required: true, class: "form-check-input" %>
+        <span><strong><%= label %></strong><small class="d-block"><%= description %></small></span>
+      </label>
+    <% end %>
+  </fieldset>
+  <div data-plan-schedule-target="fixed" <%= "hidden" if @nomikai.time_mode == "vote" %>>
+    <%= f.label :start_time, "Start time", class: "form-label fw-semibold" %>
+    <%= f.select :start_time, @nomikai.time_slots, { selected: @nomikai.start_time.presence || (@nomikai.meal_period == "lunch" ? "12:00" : "19:00") }, { class: "form-select", data: { plan_schedule_target: "time" }, disabled: @nomikai.time_mode == "vote", required: @nomikai.time_mode != "vote" } %>
+  </div>
+  <p data-plan-schedule-target="vote" class="mb-0" <%= "hidden" unless @nomikai.time_mode == "vote" %>>Participants can select all times that work for them during voting.</p>
+</section>

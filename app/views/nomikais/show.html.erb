@@ -8,7 +8,7 @@
 <% selected_approvals = selected_votes.values.count(&:approved?) %>
 <% selected_alternatives = selected_vote_count - selected_approvals %>
 <% votes_complete = voters.any? && selected_vote_count == voters.size %>
-<main class="host-lobby" <% if @nomikai.matches_ready? && (@nomikai.ongoing? || @nomikai.confirmed?) %>data-controller="decision-refresh" data-decision-refresh-url-value="<%= progress_nomikai_path(@nomikai) %>" data-decision-refresh-signature-value="<%= @nomikai.decision_signature %>"<% end %>>
+<main class="host-lobby" <% if @nomikai.matches_ready? && (@nomikai.ongoing? || @nomikai.confirmed?) %>data-controller="decision-refresh" data-decision-refresh-url-value="<%= progress_nomikai_path(@nomikai) %>" data-decision-refresh-signature-value="<%= @nomikai.decision_signature(include_time_votes: true) %>"<% end %>>
   <header class="host-lobby__top">
     <%= link_to nomikais_path, class: "host-lobby__icon", aria: { label: "Back to plans" } do %>
       <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
@@ -34,6 +34,7 @@
     <% end %>
   </div>
   <div class="host-lobby__meta">
+    <% if @nomikai.schedule_label %><span><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> <%= @nomikai.schedule_label %></span><% end %>
     <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>
       <% if @nomikai.latitude.present? && @nomikai.longitude.present? %>
         <%= link_to (@nomikai.area == "Selected on map" ? "Meeting point" : @nomikai.area.capitalize), "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode("#{@nomikai.latitude},#{@nomikai.longitude}")}", target: "_blank", rel: "noopener noreferrer" %>
@@ -106,7 +107,7 @@
       </section>
     <% end %>
     <% if @nomikai.confirmed? %>
-      <section class="host-lobby__action"><h2>It's confirmed!</h2><p>Everyone can see the final restaurant.</p></section>
+      <section class="host-lobby__action"><h2>It's confirmed!</h2><% if @nomikai.schedule_label %><p><strong><%= @nomikai.schedule_label %></strong></p><% end %><p>Everyone can see the final plan.</p></section>
     <% if @nomikai.voting_participants.where.not(attendance: nil).exists? %>
       <% rsvp = @nomikai.attendance_summary %>
       <p class="host-lobby__rsvp-count"><%= rsvp[:attending] %> / <%= rsvp[:total] %> confirmed</p>
