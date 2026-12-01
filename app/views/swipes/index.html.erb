@@ -3,23 +3,18 @@
 <div class="container swipes-page" data-controller="swipe" data-action="turbo:submit-end->swipe#submitted">
   <% if @current_card.present? %>
     <% card = @current_card.vibe_card %>
-    <% description = card.description.to_s %>
-    <% show_description = description.present? && !description.match?(/illustrative .* preference card|provisional, not verified/i) %>
-    <% cuisine = card.cuisine.to_s.humanize unless card.cuisine.to_s.casecmp("unspecified").zero? %>
-    <% card_type = { "food" => "FOOD IDEA", "people" => "GROUP MOMENT" }.fetch(card.image_type, "RESTAURANT ATMOSPHERE") %>
+    <% vibe_labels = { "casual" => "Casual", "lively" => "Lively", "cozy" => "Cozy", "luxury" => "Upscale", "modern" => "Modern", "traditional" => "Traditional", "privacy" => "Private", "outdoor" => "Outdoor" } %>
+    <% vibe_tags = vibe_labels.filter_map { |key, label| score = (card.vibe_scores || {})[key].to_f; [label, score] if score >= 65 }.sort_by { |label, score| [-score, label] }.first(3).map(&:first) %>
+    <% current_number = [@completed_count + 1, @total_cards].min %>
 
-    <main class="swipe-experience" data-controller="swipe-tutorial">
+    <main class="swipe-experience swipe-experience--cinema" data-controller="swipe-tutorial">
       <header class="swipe-page-header">
-        <span class="swipe-page-header__eyebrow">YOUR GROUP’S VIBE</span>
-        <% if @nomikai.schedule_label %><p class="swipe-instruction"><%= @nomikai.schedule_label %></p><% end %>
         <div class="swipe-page-header__title-row">
           <h1>Choose your vibe <span class="sb-emoji" aria-hidden="true">👀</span></h1>
           <button type="button" class="swipe-help-button" data-action="swipe-tutorial#open" aria-label="How swiping works" title="How swiping works">
             <i class="fa-solid fa-question" aria-hidden="true"></i>
           </button>
         </div>
-        <p class="swipe-instruction"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i> Right to like. Left to pass.</p>
-        <%# <p>Swipe through food and restaurant styles. Your preferences help your organizer find real places the group will enjoy.</p> %>
       </header>
 
       <% if @show_card_fallback_notice %>
@@ -29,12 +24,13 @@
         </div>
       <% end %>
 
-      <section class="swipe-progress" aria-label="Swiping progress">
-        <div class="swipe-progress__label">
-          <span>Your preferences</span>
-          <strong><%= @completed_count %> of <%= @total_cards %></strong>
+      <section class="swipe-progress swipe-progress--segments" aria-label="Swiping progress">
+        <div class="swipe-progress__segments" role="progressbar" aria-valuemin="0" aria-valuemax="<%= @total_cards %>" aria-valuenow="<%= @completed_count %>" aria-label="Cards completed">
+          <% @total_cards.times do |index| %>
+            <span class="swipe-progress__segment<%= ' is-complete' if index < @completed_count %><%= ' is-current' if index == @completed_count %>" aria-hidden="true"></span>
+          <% end %>
         </div>
-        <progress class="swipe-progress__bar" value="<%= @completed_count %>" max="<%= @total_cards %>" aria-label="<%= @completed_count %> of <%= @total_cards %> cards completed"><%= @completed_count %> / <%= @total_cards %></progress>
+        <strong class="swipe-progress__position" aria-label="Card <%= current_number %> of <%= @total_cards %>"><%= current_number %>/<%= @total_cards %></strong>
       </section>
 
       <div class="swipe-card-stack">
@@ -48,22 +44,26 @@
           <div class="swipe-stamp swipe-stamp--like" data-swipe-target="likeStamp" aria-hidden="true">LIKE</div>
           <div class="swipe-stamp swipe-stamp--nope" data-swipe-target="dislikeStamp" aria-hidden="true">PASS</div>
 
-          <% if card.image_url.present? %>
-            <%= image_tag card.image_url, class: "swipe-card__image", alt: card.title, draggable: false %>
-          <% end %>
+          <div class="swipe-card__stage">
+            <% if card.image_url.present? %>
+              <%= image_tag card.image_url, class: "swipe-card__image", alt: card.title, draggable: false, data: { swipe_target: "image", action: "load->swipe#fitImage" } %>
+            <% else %>
+              <i class="fa-regular fa-image swipe-card__placeholder" aria-hidden="true"></i>
+            <% end %>
+          </div>
 
           <div class="swipe-card__content">
-            <div class="swipe-card__tags">
-              <span class="swipe-card__type"><span class="sb-emoji" aria-hidden="true"><%= { "food" => "🍽️", "people" => "🥂" }.fetch(card.image_type, "✨") %></span> <%= card_type %></span>
-              <% if cuisine.present? %><span class="swipe-card__cuisine"><%= cuisine %></span><% end %>
-            </div>
             <h2><%= card.title %></h2>
-            <% if show_description %><p><%= description %></p><% end %>
+            <% if vibe_tags.any? %>
+              <div class="swipe-card__tags" aria-label="Vibe characteristics">
+                <% vibe_tags.each do |tag| %>
+                  <span class="swipe-card__vibe"><%= tag %></span>
+                <% end %>
+              </div>
+            <% end %>
           </div>
         </article>
       </div>
-
-      <%# <p class="swipe-instruction"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i> Right to like. Left to pass.</p> %>
 
       <div class="swipe-buttons">
         <%= button_to participant_swipes_path(@participant.token), method: :post, params: { nomikai_vibe_card_id: @current_card.id, liked: false }, class: "swipe-action swipe-action--pass", data: { swipe_target: "dislikeButton" }, aria: { label: "Pass on #{card.title}" } do %>
@@ -73,6 +73,8 @@
           <i class="fa-solid fa-heart" aria-hidden="true"></i><span>Like</span>
         <% end %>
       </div>
+
+      <p class="swipe-instruction swipe-instruction--cinema">Swipe left to pass · Swipe right to like</p>
 
       <%= render "swipes/tutorial" %>
     </main>
