@@ -1,38 +1,120 @@
-<main class="quick-entry">
-  <header class="quick-entry__top">
-    <%= link_to join_code_path, class: "quick-entry__back", aria: { label: "Back to join" } do %>
-      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
-    <% end %>
-    <% if params[:code].present? %>
-      <span>JOIN · <%= @nomikai.formatted_join_code %></span>
-    <% end %>
-  </header>
-  <h1>Join this plan?</h1>
-  <p class="quick-entry__sub">Check the details before you join.</p>
-  <section class="quick-entry__card">
-    <h2><%= plan_title(@nomikai) %></h2>
-    <p class="quick-entry__sub">Hosted by <%= @nomikai.user.name %></p>
-    <dl class="quick-entry__facts">
-      <% if @nomikai.schedule_label %><div><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><dt>When</dt><dd><%= @nomikai.schedule_label %></dd></div><% end %>
-      <div><i class="fa-solid fa-location-dot" aria-hidden="true"></i><dt>Location</dt><dd>
-        <% if @nomikai.latitude.present? && @nomikai.longitude.present? %>
-          <%= link_to (@nomikai.area == "Selected on map" ? "Meeting point" : @nomikai.area), "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode("#{@nomikai.latitude},#{@nomikai.longitude}")}", target: "_blank", rel: "noopener noreferrer" %>
-        <% else %><%= @nomikai.area %><% end %>
-      </dd></div>
-      <div><i class="fa-solid fa-user-group" aria-hidden="true"></i><dt>People</dt><dd><%= @nomikai.group_size %> people</dd></div>
-      <div><i class="fa-solid fa-wallet" aria-hidden="true"></i><dt>Budget</dt><dd><%= @nomikai.budget_per_person.present? ? "¥#{number_with_delimiter(@nomikai.budget_per_person)} / person" : "Flexible" %></dd></div>
-      <div><i class="fa-solid <%= @nomikai.meal_period == 'lunch' ? 'fa-sun' : 'fa-moon' %>" aria-hidden="true"></i><dt>Meal</dt><dd><%= @nomikai.meal_period.capitalize %></dd></div>
-    </dl>
-  </section>
-  <%= form_with url: @join_path, method: :post do |f| %>
-    <% if current_user %>
-      <p class="quick-entry__identity"><i class="fa-regular fa-user" aria-hidden="true"></i> Joining as <%= current_user.name %></p>
-    <% else %>
-      <div class="quick-entry__field">
-        <%= f.label :nickname, "Your name" %>
-        <%= f.text_field :nickname, maxlength: 30, required: true, autocomplete: "given-name", placeholder: "e.g. Lance" %>
+<%
+  host_name = @nomikai.host_name
+  host_initial = host_name.to_s.strip.first.to_s.upcase.presence || "?"
+
+  meal_emoji = { "breakfast" => "🥐", "lunch" => "🍱", "dinner" => "🍝" }.fetch(@nomikai.meal_period.to_s, "🍽️")
+
+  date = @nomikai.scheduled_date
+  when_label = if date
+                 day = date == Nomikai.today_in_japan ? "Today" : date.strftime("%a, %b %-d")
+                 time = @nomikai.start_time.presence || ("Time TBD" if @nomikai.time_mode == "vote")
+                 [day, time].compact.join(" · ")
+               end
+
+  place_name = @nomikai.area == "Selected on map" ? "Meeting point" : @nomikai.area
+  map_query = if @nomikai.latitude.present? && @nomikai.longitude.present?
+                "#{@nomikai.latitude},#{@nomikai.longitude}"
+              else
+                @nomikai.area
+              end
+  map_url = "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode(map_query.to_s)}"
+
+  group_size = @nomikai.group_size.to_i
+  max_bubbles = 6
+  shown_seats = [group_size, max_bubbles].min
+  extra_seats = group_size - shown_seats
+%>
+<main class="sb-screen sb-join">
+  <div class="sb-blob sb-blob--peach" aria-hidden="true"></div>
+  <div class="sb-blob sb-blob--yellow" aria-hidden="true"></div>
+
+  <div class="sb-wrap">
+    <div class="sb-topbar sb-rise" style="--d: 0ms">
+      <%= link_to join_code_path, class: "sb-back", aria: { label: "Back to join" } do %>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <% end %>
+      <% if params[:code].present? %>
+        <span class="sb-code-chip">JOIN · <%= @nomikai.formatted_join_code %></span>
+      <% end %>
+    </div>
+
+    <header class="sb-head">
+      <p class="sb-invited sb-rise" style="--d: 60ms"><span class="sb-pulse" aria-hidden="true"></span>YOU'RE INVITED</p>
+      <h1 class="sb-title sb-rise" style="--d: 120ms">Join this plan?</h1>
+      <p class="sb-sub sb-rise" style="--d: 180ms">Check the details, add your name, and start swiping with the group.</p>
+    </header>
+
+    <section class="sb-plan sb-rise" style="--d: 260ms" aria-label="Plan details">
+      <div class="sb-plan__hero">
+        <% if when_label %>
+          <span class="sb-plan__pill">⏰ <time datetime="<%= date.iso8601 %>" title="<%= @nomikai.schedule_label %>"><%= when_label %></time></span>
+        <% end %>
+        <h2 class="sb-plan__title"><%= plan_title(@nomikai) %></h2>
+        <p class="sb-plan__host">
+          <span class="sb-plan__avatar" aria-hidden="true"><%= host_initial %></span>
+          Hosted by <strong><%= host_name %></strong>
+        </p>
+        <span class="sb-plan__emoji" aria-hidden="true"><%= meal_emoji %></span>
       </div>
+
+      <dl class="sb-plan__grid">
+        <div class="sb-tile sb-tile--wide">
+          <dt>📍 WHERE</dt>
+          <dd>
+            <%= link_to map_url, target: "_blank", rel: "noopener noreferrer", class: "sb-tile__link" do %>
+              <span><%= place_name %></span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
+            <% end %>
+          </dd>
+        </div>
+        <div class="sb-tile">
+          <dt>👥 GROUP</dt>
+          <dd>
+            <span class="sb-seats" aria-label="<%= group_size %> people">
+              <% shown_seats.times do |i| %>
+                <span class="sb-seat <%= 'sb-seat--host' if i.zero? %>" aria-hidden="true"><%= i.zero? ? host_initial : "?" %></span>
+              <% end %>
+              <% if extra_seats.positive? %>
+                <span class="sb-seat sb-seat--more" aria-hidden="true">+<%= extra_seats %></span>
+              <% end %>
+            </span>
+            <small><%= pluralize(group_size, "person") %></small>
+          </dd>
+        </div>
+        <div class="sb-tile">
+          <dt>💴 BUDGET</dt>
+          <dd>
+            <% if @nomikai.budget_per_person.present? %>
+              <strong>¥<%= number_with_delimiter(@nomikai.budget_per_person) %></strong> <small>/person</small>
+            <% else %>
+              <strong>Flexible</strong>
+            <% end %>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <%= form_with url: @join_path, method: :post, class: "sb-join__form sb-rise", style: "--d: 340ms" do |f| %>
+      <% if current_user %>
+        <p class="sb-identity">
+          <span class="sb-plan__avatar sb-plan__avatar--orange" aria-hidden="true"><%= current_user.name.to_s.strip.first.to_s.upcase.presence || "?" %></span>
+          Joining as <strong><%= current_user.name %></strong>
+        </p>
+      <% else %>
+        <div class="sb-field">
+          <%= f.label :nickname, "Your name", class: "sb-label" %>
+          <div class="sb-input">
+            <svg class="sb-input__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-3.8 4-5.5 7.5-5.5s6.3 1.7 7.5 5.5"/></svg>
+            <%= f.text_field :nickname, maxlength: 30, required: true, autocomplete: "given-name", placeholder: "e.g. Lance" %>
+          </div>
+        </div>
+      <% end %>
+
+      <button type="submit" class="sb-btn sb-btn--primary">
+        <span>Join &amp; start swiping</span>
+        <span class="sb-btn__arrow" aria-hidden="true">→</span>
+      </button>
+      <p class="sb-note">No account needed · takes 10 seconds</p>
     <% end %>
-    <%= f.submit "Join & start swiping", class: "quick-entry__primary" %>
-  <% end %>
+  </div>
 </main>
