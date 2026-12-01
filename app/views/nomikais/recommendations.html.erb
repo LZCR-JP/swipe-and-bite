@@ -8,8 +8,9 @@
       <span class="recommendations-topbar__spacer" aria-hidden="true"></span>
     </header>
     <header class="recommendations-header">
-      <h1>Top picks <span class="sb-emoji" aria-hidden="true">✨</span></h1>
-      <p>Choose a restaurant for your plan.</p>
+      <p class="recommendations-header__eyebrow"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> YOUR GROUP'S PICKS</p>
+      <h1>You've got good taste.</h1>
+      <p><%= @places.any? ? "Choose a spot for your crew." : "Let's find a spot for your crew." %></p>
     </header>
 
     <% if @used_fallback && @places.any? %>
@@ -19,17 +20,27 @@
     <% if @places.any? %>
       <% allow_vote = @nomikai.decision_state != "voting" && @nomikai.voting_participants.exists? %>
       <div class="recommendation-list">
-        <% @places.each do |place| %>
-          <article class="recommendation-card">
+        <% @places.each_with_index do |place, index| %>
+          <article class="recommendation-card<%= ' recommendation-card--featured' if index.zero? && !@used_fallback && !@reshuffled %>">
+            <% maps_url = place[:google_maps_uri].presence %>
+            <% if maps_url.blank? && place[:google_place_id].present? %>
+              <% maps_url = "https://www.google.com/maps/search/?#{URI.encode_www_form(api: 1, query: place[:name].presence || place[:address].presence || "Restaurant", query_place_id: place[:google_place_id])}" %>
+            <% end %>
             <figure class="recommendation-photo" data-controller="restaurant-preview">
               <div class="recommendation-photo__image">
+                <span class="recommendation-rank<%= ' recommendation-rank--top' if index.zero? && !@used_fallback && !@reshuffled %>"><% if index.zero? && !@used_fallback && !@reshuffled %><i class="fa-solid fa-star" aria-hidden="true"></i> Top pick<% else %>Option <%= index + 1 %><% end %></span>
                 <div class="recommendation-no-photo" data-restaurant-preview-target="fallback">
                   <i class="fa-solid fa-utensils" aria-hidden="true"></i>
                   <span data-restaurant-preview-target="message"><%= place[:photo_name].present? ? "Loading photo…" : "Photo unavailable" %></span>
                 </div>
                 <% if place[:photo_name].present? %>
                   <% token = Rails.application.message_verifier(:restaurant_photo).generate(place[:photo_name], expires_in: 15.minutes, purpose: :restaurant_photo) %>
-                  <%= image_tag restaurant_photo_path(token: token), alt: "Photo of #{place[:name]}", loading: "lazy", decoding: "async", data: { restaurant_preview_target: "image", action: "load->restaurant-preview#loaded error->restaurant-preview#failed" } %>
+                  <%= image_tag restaurant_photo_path(token: token), alt: "Photo of #{place[:name]}", loading: (index.zero? ? "eager" : "lazy"), decoding: "async", data: { restaurant_preview_target: "image", action: "load->restaurant-preview#loaded error->restaurant-preview#failed" } %>
+                <% end %>
+                <% if maps_url.present? %>
+                  <%= link_to maps_url, class: "recommendation-photo__map", target: "_blank", rel: "noopener noreferrer", aria: { label: "Open #{place[:name].presence || 'restaurant'} in Google Maps (opens in a new tab)" } do %>
+                    <span class="recommendation-photo__map-label"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Google Maps <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span>
+                  <% end %>
                 <% end %>
               </div>
               <% if place[:photo_name].present? && place[:photo_attributions].present? %>
@@ -49,12 +60,21 @@
 
             <div class="recommendation-details">
               <h2><%= place[:name].presence || "Restaurant" %></h2>
+              <% cuisine = place[:category].presence || place[:cuisine].to_s.humanize.presence %>
               <% price = restaurant_price_range(place[:price_range]) %>
               <% low = place[:price_range].is_a?(Hash) ? place[:price_range]["startPrice"] : nil %>
-              <% above_budget = price.present? && low.is_a?(Hash) && low["currencyCode"] == "JPY" && low["units"].to_i > @nomikai.budget_per_person.to_i && @nomikai.budget_per_person.present? %>
+              <% high = place[:price_range].is_a?(Hash) ? place[:price_range]["endPrice"] : nil %>
+              <% budget = @nomikai.budget_per_person %>
+              <% above_budget = price.present? && budget.present? && low.is_a?(Hash) && low["currencyCode"] == "JPY" && low["units"].present? && low["units"].to_i > budget %>
+              <% within_budget = price.present? && budget.present? && high.is_a?(Hash) && high["currencyCode"] == "JPY" && high["units"].present? && high["units"].to_i <= budget && !above_budget %>
+              <% if cuisine.present? || place[:rating].present? %>
+                <div class="recommendation-meta">
+                  <% if cuisine.present? %><span><%= cuisine %></span><% end %>
+                  <% if place[:rating].present? %><span class="recommendation-meta__rating"><i class="fa-solid fa-star" aria-hidden="true"></i> <%= place[:rating] %><% if place[:review_count].present? %> (<%= place[:review_count] %>)<% end %></span><% end %>
+                </div>
+              <% end %>
               <div class="recommendation-price-row">
                 <p class="recommendation-price"><%= price || "Price unavailable" %><% if price.present? %> <small>/ person · estimate</small><% end %></p>
-                <% if above_budget %><span class="recommendation-budget-note">Above budget</span><% end %>
               </div>
               <% if place[:address].present? %>
                 <p class="recommendation-address"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span><%= place[:address] %></span></p>
@@ -62,48 +82,24 @@
 
               <details class="recommendation-why">
                 <summary>
-                  <span><span class="sb-emoji" aria-hidden="true">💡</span> Why we picked it</span>
+                  <span><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Why it's on your list</span>
                   <i class="fa-solid fa-chevron-down recommendation-why__chevron" aria-hidden="true"></i>
                 </summary>
                 <div class="recommendation-why__content">
                   <% search_area = @nomikai.area == "Selected on map" ? "your chosen meeting point" : @nomikai.area.presence || "your chosen area" %>
                   <p><%= @used_fallback ? "Found through a broader search" : "Found through your group's restaurant search" %> near <%= search_area %>.</p>
-                  <% cuisine = place[:category].presence || place[:cuisine].to_s.humanize.presence %>
-                  <% if cuisine.present? %>
-                    <p><strong>Cuisine:</strong> <%= cuisine %></p>
-                  <% end %>
-                  <% high = place[:price_range].is_a?(Hash) ? place[:price_range]["endPrice"] : nil %>
-                  <% if @nomikai.budget_per_person.present? && price.present? %>
-                    <% if above_budget %>
-                      <p><strong>Budget:</strong> Above your budget.</p>
-                    <% elsif high.is_a?(Hash) && high["currencyCode"] == "JPY" && high["units"].to_i <= @nomikai.budget_per_person %>
-                      <p><strong>Budget:</strong> Within your budget (Google estimate).</p>
-                    <% elsif low.is_a?(Hash) && high.is_a?(Hash) && low["currencyCode"] == "JPY" && high["currencyCode"] == "JPY" %>
-                      <p><strong>Budget:</strong> The estimated price range overlaps your budget.</p>
-                    <% else %>
-                      <p><strong>Budget:</strong> Check the final price with the restaurant.</p>
-                    <% end %>
+                  <% if above_budget %>
+                    <p>The estimated price starts above your budget.</p>
+                  <% elsif within_budget %>
+                    <p>The estimated price fits your budget.</p>
+                  <% elsif price.present? && budget.present? && low.is_a?(Hash) && high.is_a?(Hash) && low["currencyCode"] == "JPY" && high["currencyCode"] == "JPY" && low["units"].present? && high["units"].present? %>
+                    <p>The estimated price range overlaps your budget.</p>
                   <% else %>
-                    <p><strong>Budget:</strong> Price fit could not be verified.</p>
+                    <p>Budget fit could not be verified.</p>
                   <% end %>
-                  <p class="recommendation-why__note">Confirm prices, seating and dietary needs with the restaurant.</p>
                 </div>
               </details>
 
-              <% if place[:google_maps_uri].present? || place[:website].present? %>
-                <div class="recommendation-actions">
-                  <% if place[:google_maps_uri].present? %>
-                    <%= link_to place[:google_maps_uri], class: "recommendation-map-link", target: "_blank", rel: "noopener noreferrer" do %>
-                      <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i> Maps
-                    <% end %>
-                  <% end %>
-                  <% if place[:website].present? %>
-                    <%= link_to place[:website], class: "recommendation-map-link", target: "_blank", rel: "noopener noreferrer" do %>
-                      Website <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                    <% end %>
-                  <% end %>
-                </div>
-              <% end %>
               <%= render "restaurant_decision_sheet", candidate_id: place[:candidate_id], restaurant_name: place[:name],
                   button_label: "Select restaurant", button_class: "recommendation-select-button", allow_vote: allow_vote %>
 
@@ -130,7 +126,7 @@
         <p>We couldn’t reach Google Places right now. Try again in a moment.</p>
         <%= button_to "Try again", recommendations_nomikai_path(@nomikai), method: :post,
                       class: "recommendations-empty__action",
-                      form: { class: "recommendations-empty__action-form", data: { turbo: false } } %>
+                      form: { class: "recommendations-empty__action-form", data: { turbo: false, controller: "match-loading", action: "submit->match-loading#start pageshow@window->match-loading#reset turbo:before-cache@document->match-loading#reset" } } %>
       </section>
     <% else %>
       <section class="recommendations-empty">
@@ -146,7 +142,7 @@
           <%= link_to "Adjust area or budget", edit_nomikai_path(@nomikai), class: "recommendations-empty__action" %>
           <%= button_to "Search again", recommendations_nomikai_path(@nomikai), method: :post,
                         class: "recommendations-empty__action",
-                        form: { class: "recommendations-empty__action-form", data: { turbo: false } } %>
+                        form: { class: "recommendations-empty__action-form", data: { turbo: false, controller: "match-loading", action: "submit->match-loading#start pageshow@window->match-loading#reset turbo:before-cache@document->match-loading#reset" } } %>
         <% else %>
           <%= link_to "Back to plan", nomikai_path(@nomikai), class: "recommendations-empty__action" %>
         <% end %>

@@ -85,15 +85,15 @@ export default class extends Controller {
     this.creditsTarget.replaceChildren()
     this.confettiTarget.replaceChildren()
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const colors = ["#ff6900", "#ffbc55", "#ffd9a6", "#292929", "#2ebd85", "#ffffff"]
-      for (let i = 0; i < 48; i++) {
+      const colors = ["#C94627", "#E58A69", "#F0BC68", "#171717", "#E8A58F"]
+      for (let i = 0; i < 32; i++) {
         const piece = document.createElement("span")
-        const angle = (i / 48) * Math.PI * 2
-        const radius = 100 + Math.random() * 145
+        const angle = (i / 32) * Math.PI * 2
+        const radius = 75 + Math.random() * 110
         piece.style.setProperty("--dx", `${Math.cos(angle) * radius}px`)
         piece.style.setProperty("--dy", `${Math.sin(angle) * radius - 45}px`)
         piece.style.setProperty("--spin", `${Math.round(Math.random() * 720 - 360)}deg`)
-        piece.style.setProperty("--delay", `${Math.random() * 180}ms`)
+        piece.style.setProperty("--delay", `${Math.random() * 110}ms`)
         piece.style.backgroundColor = colors[i % colors.length]
         this.confettiTarget.append(piece)
       }

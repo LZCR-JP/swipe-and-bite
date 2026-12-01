@@ -10,16 +10,15 @@
   <dialog class="confirmation-celebration" data-plan-notifications-target="celebration" data-action="close->plan-notifications#celebrationClosed" aria-labelledby="confirmation-title">
     <div class="confirmation-celebration__confetti" data-plan-notifications-target="confetti" aria-hidden="true"></div>
     <div class="confirmation-celebration__body">
-      <div class="confirmation-celebration__check"><i class="fa-solid fa-check" aria-hidden="true"></i></div>
-      <h2 id="confirmation-title">It's confirmed!</h2>
-      <p>See you there.</p>
+      <div class="confirmation-celebration__check" aria-hidden="true"><i class="fa-solid fa-check"></i></div>
+      <h2 id="confirmation-title" class="visually-hidden">It's confirmed!</h2>
       <figure class="confirmation-celebration__photo" data-plan-notifications-target="photoFrame" hidden>
         <img data-plan-notifications-target="photo" alt="" decoding="async">
         <figcaption data-plan-notifications-target="credits"></figcaption>
       </figure>
       <h3 data-plan-notifications-target="restaurant"></h3>
       <p data-plan-notifications-target="address"></p>
-      <p data-plan-notifications-target="schedule" hidden></p>
+      <p class="confirmation-celebration__schedule" data-plan-notifications-target="schedule" hidden></p>
       <a class="confirmation-celebration__button" data-plan-notifications-target="planLink" data-turbo="false">View restaurant <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       <button type="button" class="confirmation-celebration__dismiss" data-action="plan-notifications#closeCelebration">Done</button>
     </div>

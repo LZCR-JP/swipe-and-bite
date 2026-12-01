@@ -39,6 +39,33 @@ class SwipesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".swipe-progress__segment.is-current", count: 1
   end
 
+  test "swipe deck preloads the next unanswered card without submitting it" do
+    second = @nomikai.nomikai_vibe_cards.create!(position: 2, vibe_card: VibeCard.create!(title: "Next card", description: "Next", active: true, image_url: "/icon.svg"))
+    third = @nomikai.nomikai_vibe_cards.create!(position: 3, vibe_card: VibeCard.create!(title: "Third card", description: "Third", active: true))
+
+    get participant_swipes_path(@participant.token)
+    assert_response :success
+    assert_select "[data-swipe-deck-key='#{participant_swipes_path(@participant.token)}']", count: 1
+    assert_select "article[data-swipe-target='card'][data-swipe-card-id='#{@card.id}'] h2", text: "Dinner"
+    assert_select "article.swipe-card--preview[aria-hidden='true'][inert][data-swipe-card-id='#{second.id}']" do
+      assert_select "h2", text: "Next card"
+      assert_select "img[src='/icon.svg'][loading='eager']"
+    end
+    assert_select "input[name='nomikai_vibe_card_id'][value='#{second.id}']", count: 0
+    assert_empty @participant.swipes
+
+    post participant_swipes_path(@participant.token), params: { nomikai_vibe_card_id: @card.id, liked: true }
+    follow_redirect!
+    assert_select "article[data-swipe-target='card'][data-swipe-card-id='#{second.id}'] h2", text: "Next card"
+    assert_select "article.swipe-card--preview h2", text: "Third card"
+    assert_equal [@card.id], @participant.swipes.pluck(:nomikai_vibe_card_id)
+
+    @participant.swipes.create!(nomikai_vibe_card: third, liked: false)
+    get participant_swipes_path(@participant.token)
+    assert_select "article[data-swipe-target='card'] h2", text: "Next card"
+    assert_select ".swipe-card--preview", count: 0
+  end
+
   test "finish cannot bypass the swipes" do
     post @finish_path
     assert_nil @participant.reload.completed_at

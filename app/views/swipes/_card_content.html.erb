@@ -1,0 +1,20 @@
+<% vibe_labels = { "casual" => "Casual", "lively" => "Lively", "cozy" => "Cozy", "luxury" => "Upscale", "modern" => "Modern", "traditional" => "Traditional", "privacy" => "Private", "outdoor" => "Outdoor" } %>
+<% vibe_tags = vibe_labels.filter_map { |key, label| score = (card.vibe_scores || {})[key].to_f; [label, score] if score >= 65 }.sort_by { |label, score| [-score, label] }.first(3).map(&:first) %>
+<div class="swipe-card__stage">
+  <% if card.image_url.present? %>
+    <%= image_tag card.image_url, class: "swipe-card__image", alt: card.title, draggable: false, loading: "eager", fetchpriority: preview ? "auto" : "high", data: { swipe_target: "image", action: "load->swipe#fitImage" } %>
+  <% else %>
+    <i class="fa-regular fa-image swipe-card__placeholder" aria-hidden="true"></i>
+  <% end %>
+</div>
+
+<div class="swipe-card__content">
+  <h2><%= card.title %></h2>
+  <% if vibe_tags.any? %>
+    <div class="swipe-card__tags" aria-label="Vibe characteristics">
+      <% vibe_tags.each do |tag| %>
+        <span class="swipe-card__vibe"><%= tag %></span>
+      <% end %>
+    </div>
+  <% end %>
+</div>

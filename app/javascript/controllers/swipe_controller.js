@@ -4,6 +4,8 @@ export default class extends Controller {
   static targets = [
     "card",
     "image",
+    "preview",
+    "status",
     "likeButton",
     "dislikeButton",
     "likeStamp",
@@ -73,38 +75,123 @@ export default class extends Controller {
     this.resetCard()
   }
 
+  choose(event) {
+    event.preventDefault()
+    if (this.submitting || this.dragging) return
+    this.throwCard(event.currentTarget === this.likeButtonTarget ? "right" : "left")
+  }
+
   throwCard(direction) {
     if (this.submitting) return
 
     this.dragging = false
+    this.pointerId = null
     this.submitting = true
     this.cardTarget.classList.remove("is-dragging")
 
     const distance = direction === "right" ? "120vw" : "-120vw"
     const rotation = direction === "right" ? "24deg" : "-24deg"
-
-    const duration = this.reducedMotion ? 0 : 220
+    const duration = this.reducedMotion ? 0 : 180
+    this.animationEndsAt = performance.now() + duration
     this.cardTarget.style.transition = `transform ${duration}ms cubic-bezier(.22, 1, .36, 1)`
-    this.cardTarget.style.transform =
-      `translateX(${distance}) rotate(${rotation})`
+    this.cardTarget.style.transform = `translateX(${distance}) rotate(${rotation})`
+    if (this.hasPreviewTarget) this.previewTarget.classList.add("is-revealed")
+    this.likeButtonTarget.setAttribute("aria-disabled", "true")
+    this.dislikeButtonTarget.setAttribute("aria-disabled", "true")
 
-    this.submitTimer = window.setTimeout(() => {
-      const button = direction === "right"
-        ? this.likeButtonTarget
-        : this.dislikeButtonTarget
-
-      button.click()
-    }, duration)
+    // Save while the card is moving, not after its animation has ended.
+    const button = direction === "right" ? this.likeButtonTarget : this.dislikeButtonTarget
+    this.pendingTimer = window.setTimeout(() => {
+      if (this.hasStatusTarget) this.statusTarget.textContent = "Saving your choice…"
+    }, 350)
+    button.form.requestSubmit(button)
   }
 
-  // Turbo fires this on the form after each submission. On success the page
-  // navigates away; on failure bring the card back so the guest can retry.
-  submitted(event) {
-    if (event.detail.success) return
+  beforeRender(event) {
+    if (!this.submitting || !this.animationEndsAt) return
+    // The server still decides which card comes next. When it agrees with the
+    // already visible preview, keep that exact DOM/image instead of repainting it.
+    const incomingBody = event.detail.newBody
+    const incomingDeck = incomingBody?.querySelector("[data-swipe-deck-key]")
+    const incomingCard = incomingDeck?.querySelector('[data-swipe-target="card"]')
+    const preview = this.hasPreviewTarget ? this.previewTarget : null
+    if (preview?.dataset.swipeCardId &&
+        incomingDeck?.dataset.swipeDeckKey === this.element.dataset.swipeDeckKey &&
+        incomingCard?.dataset.swipeCardId === preview.dataset.swipeCardId &&
+        !incomingBody.querySelector(".flash-stack")) {
+      const defaultRender = event.detail.render
+      event.detail.render = (currentBody, newBody) => {
+        if (!this.element.isConnected || !currentBody.contains(this.element) ||
+            !this.promotePreview(incomingDeck, incomingCard, preview)) {
+          return defaultRender(currentBody, newBody)
+        }
+      }
+    }
 
-    window.clearTimeout(this.submitTimer)
+    const remaining = this.animationEndsAt - performance.now()
+    if (remaining <= 0 || typeof event.detail.resume !== "function") return
+
+    // Fast responses must not cut the throw animation short.
+    event.preventDefault()
+    this.resumeRender = event.detail.resume
+    this.renderTimer = window.setTimeout(() => this.finishRender(), remaining)
+  }
+
+  promotePreview(incomingDeck, incomingCard, preview) {
+    const outgoing = this.cardTarget
+    const progress = this.element.querySelector(".swipe-progress")
+    const buttons = this.element.querySelector(".swipe-buttons")
+    const newProgress = incomingDeck.querySelector(".swipe-progress")
+    const newButtons = incomingDeck.querySelector(".swipe-buttons")
+    const newStatus = incomingDeck.querySelector('[data-swipe-target="status"]')
+    const nextPreview = incomingDeck.querySelector('[data-swipe-target="preview"]')
+    if (!preview.isConnected || !progress || !buttons || !newProgress || !newButtons || !newStatus) return false
+
+    // All changes happen in one render task. The shown photo stays connected;
+    // there is no second image load, fade, or intermediate empty card.
+    if (nextPreview) preview.before(nextPreview)
+    preview.className = incomingCard.className
+    preview.removeAttribute("inert")
+    preview.removeAttribute("aria-hidden")
+    preview.dataset.swipeTarget = "card"
+    preview.setAttribute("data-action", incomingCard.getAttribute("data-action"))
+    preview.prepend(...incomingCard.querySelectorAll(".swipe-stamp"))
+    outgoing.remove()
+
+    const notice = this.element.querySelector(".swipe-fallback-notice")
+    const newNotice = incomingDeck.querySelector(".swipe-fallback-notice")
+    if (notice && newNotice) notice.replaceWith(newNotice)
+    else if (notice) notice.remove()
+    else if (newNotice) progress.before(newNotice)
+    progress.replaceWith(newProgress)
+    buttons.replaceWith(newButtons)
+    if (this.hasStatusTarget) this.statusTarget.textContent = newStatus.textContent
+
+    window.clearTimeout(this.pendingTimer)
+    this.animationEndsAt = null
+    this.dragging = false
+    this.pointerId = null
     this.submitting = false
-    if (this.hasCardTarget) this.resetCard()
+    return true
+  }
+
+  finishRender() {
+    const resume = this.resumeRender
+    this.resumeRender = null
+    if (resume) resume()
+  }
+
+  submitted(event) {
+    window.clearTimeout(this.pendingTimer)
+    if (event.detail.success) return
+    this.submitting = false
+    if (!this.hasCardTarget) return
+
+    this.likeButtonTarget.removeAttribute("aria-disabled")
+    this.dislikeButtonTarget.removeAttribute("aria-disabled")
+    if (this.hasPreviewTarget) this.previewTarget.classList.remove("is-revealed")
+    this.resetCard()
+    if (this.hasStatusTarget) this.statusTarget.textContent = "Couldn't save. Please try again."
   }
 
   resetCard() {
@@ -124,6 +211,8 @@ export default class extends Controller {
   }
 
   disconnect() {
-    window.clearTimeout(this.submitTimer)
+    window.clearTimeout(this.pendingTimer)
+    window.clearTimeout(this.renderTimer)
+    this.finishRender()
   }
 }

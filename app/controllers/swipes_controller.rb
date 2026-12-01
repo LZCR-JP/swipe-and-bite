@@ -16,9 +16,9 @@ class SwipesController < ApplicationController
 
     return render plain: "No matching vibe cards available." if @total_cards.zero?
 
-    @current_card = @cards.where.not(
+    @current_card, @next_card = @cards.where.not(
       id: @participant.swipes.select(:nomikai_vibe_card_id)
-    ).first
+    ).includes(:vibe_card).limit(2).to_a
 
     return unless @current_card.nil? && @participant.completed_at.present?
 
