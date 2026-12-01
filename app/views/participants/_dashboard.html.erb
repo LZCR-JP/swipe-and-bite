@@ -113,6 +113,12 @@
         <% elsif @nomikai.ongoing? && @participant.completed_at.present? %>
           <h2 id="participant-pick-title">Swipes complete</h2>
           <p>Your preferences are saved. Waiting for the host to find restaurants.</p>
+        <% elsif @nomikai.ongoing? && @swipes.any? %>
+          <h2 id="participant-pick-title">Almost done.</h2>
+          <p>Your preferences aren't sent yet. Finish up so the host can see them.</p>
+          <%= link_to participant_swipes_path(@participant.token), class: "participant-primary-link" do %>
+            Continue <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+          <% end %>
         <% elsif @nomikai.ongoing? %>
           <h2 id="participant-pick-title">Time to swipe.</h2>
           <p>Swipe to show what you like.</p>
