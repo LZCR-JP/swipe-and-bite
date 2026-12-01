@@ -1,4 +1,8 @@
-<div data-controller="plan-notifications" data-action="turbo:before-cache@document->plan-notifications#beforeCache" data-plan-notifications-url-value="<%= plan_updates_path(format: :json) %>">
+<div data-controller="plan-notifications" data-action="turbo:before-cache@document->plan-notifications#beforeCache plan:update@document->plan-notifications#refresh" data-plan-notifications-url-value="<%= plan_updates_path(format: :json) %>">
+  <%# Each joined plan pushes a `plan_update` signal here; the toast details still come from plan_updates. %>
+  <% joined_plans.entries.each do |person| %>
+    <%= turbo_stream_from person.nomikai, :notifications, id: dom_id(person.nomikai, :notification_stream) %>
+  <% end %>
   <aside class="plan-notification" data-plan-notifications-target="banner" hidden aria-label="Plan update">
     <%= tag.i class: "fa-solid fa-bell plan-notification__icon", aria: { hidden: true } %>
     <a data-plan-notifications-target="link" data-turbo="false">

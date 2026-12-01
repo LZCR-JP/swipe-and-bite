@@ -1,7 +1,7 @@
 class NomikaisController < ApplicationController
   before_action :authenticate_user!, except: %i[index participant_updates confirmation_photo]
   before_action :set_nomikai,
-                only: %i[show destroy close progress recommendations recommendations_landing select_candidate candidate_decision
+                only: %i[show destroy close recommendations recommendations_landing select_candidate candidate_decision
                          start_host_swipes cancel_voting]
 
   def index
@@ -184,36 +184,6 @@ class NomikaisController < ApplicationController
     else
       redirect_to nomikais_path, status: :see_other
     end
-  end
-
-  def progress
-    expires_now
-    people = @nomikai.participants.order(:created_at).to_a
-    completed = people.count { |person| person.completed_at.present? }
-    payload = {
-      ongoing: @nomikai.ongoing?,
-      joined: people.size,
-      completed: completed,
-      total: @nomikai.group_size,
-      matches_ready: @nomikai.matches_ready?,
-      decision_state: @nomikai.decision_state,
-      signature: @nomikai.decision_signature(include_time_votes: true)
-    }
-    if params[:view] == "lobby"
-      payload[:guest_joined] = people.count { |person| !person.host? }
-      payload[:guest_total] = [@nomikai.group_size - 1, 0].max
-      payload[:ongoing] = @nomikai.collecting_swipes?
-    end
-    if params[:view] == "lobby" && payload[:ongoing]
-      signature = [people.size, completed, @nomikai.group_size].join(":")
-      payload[:signature] = signature
-      if params[:signature] != signature
-        payload[:html] =
-          render_to_string(partial: "nomikais/crew_progress", locals: { nomikai: @nomikai, people: people },
-                           formats: [:html])
-      end
-    end
-    render json: payload
   end
 
   def recommendations

@@ -70,7 +70,7 @@ class NomikaisControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "aiko@example.com", response.body
   end
 
-  test "host can share the invite and the participant panel refreshes when responses change" do
+  test "host can share the invite and the participant panel reflects new responses" do
     get nomikai_path(@gathering)
     assert_response :success
     assert_select 'button[data-action="invite-share#share"]', text: /Share invite/
@@ -80,18 +80,12 @@ class NomikaisControllerTest < ActionDispatch::IntegrationTest
     assert_select '.plan-crew .host-lobby__progress-label strong', text: '0 / 4'
     assert_select 'button.host-lobby__primary[disabled]', text: 'Find restaurants'
 
-    get progress_nomikai_path(@gathering), params: { view: 'lobby', signature: '0:0:4' }, as: :json
-    assert_response :success
-    assert_nil response.parsed_body['html']
-
+    # The page re-renders itself when a live refresh arrives (see LiveUpdatesTest).
     @gathering.participants.create!(nickname: 'Guest 1', completed_at: Time.current)
-    get progress_nomikai_path(@gathering), params: { view: 'lobby', signature: '0:0:4' }, as: :json
-    assert_response :success
-    assert_equal '1:1:4', response.parsed_body['signature']
-    assert_match 'Find restaurants', response.parsed_body['html']
-    assert_match 'is-ready', response.parsed_body['html']
-    assert_equal 1, response.parsed_body['guest_joined']
-    assert_equal 3, response.parsed_body['guest_total']
+    get nomikai_path(@gathering)
+    assert_select '.plan-crew__avatar.is-ready', count: 1
+    assert_select 'button.host-lobby__primary:not([disabled])', text: 'Find restaurants'
+    assert_select '[role=status]', text: /2 of 4 joined, host included, 1 of 4 people finished swiping/
 
     @gathering.participants.create!(user: @host, nickname: @host.name, completed_at: Time.current)
     get nomikai_path(@gathering)
