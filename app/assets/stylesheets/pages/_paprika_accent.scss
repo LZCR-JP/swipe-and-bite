@@ -6,6 +6,7 @@
   --sb-paprika-ink: #a2351e;
   --sb-paprika-tint: #fbece5;
   --sb-paprika-line: #e9b8a8;
+  --sb-paprika-glow: rgba(201, 70, 39, .22);
 }
 
 // Navigation: one active destination, not four colored icons.
@@ -13,6 +14,57 @@
 .bottom-nav__item:hover { color: var(--sb-paprika-ink); }
 .bottom-nav__item.active i { background: var(--sb-paprika-tint); }
 .bottom-nav__item:focus-visible { outline-color: var(--sb-paprika); }
+
+// Active tab spotlight: a bar on the nav's top border and a soft glow toward the icon.
+// Decorative only; boxes stay inside the item's column so nothing spills onto neighbours.
+.bottom-nav__item.active { position: relative; isolation: isolate; }
+.bottom-nav__item.active::before {
+  content: "";
+  position: absolute;
+  top: -9px; // nav 1px border-top + 8px padding-top: lands on the border line
+  left: calc(50% - 12px);
+  width: 24px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--sb-paprika);
+  transform-origin: center;
+  pointer-events: none;
+}
+.bottom-nav__item.active::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 0;
+  right: 0;
+  height: 44px;
+  z-index: -1;
+  background: radial-gradient(60% 100% at 50% 0, var(--sb-paprika-glow), transparent 75%);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bottom-nav__item { transition: color 220ms var(--sb-motion-ease), transform 200ms var(--sb-motion-ease); }
+  .bottom-nav__item:active { transform: scale(.94); }
+  .bottom-nav__item:active i { transform: none; }
+  .bottom-nav__item.active::before { animation: sb-nav-bar-in 300ms var(--sb-motion-ease) both; }
+  .bottom-nav__item.active::after { animation: sb-nav-glow-in 300ms var(--sb-motion-ease) both; }
+  .bottom-nav__item.active i { animation: sb-nav-pop 280ms var(--sb-motion-ease); }
+  .bottom-nav__item.active span { animation: sb-nav-glow-in 240ms var(--sb-motion-ease); }
+}
+
+@keyframes sb-nav-bar-in {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes sb-nav-glow-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sb-nav-pop {
+  from { opacity: .5; transform: scale(.9); }
+  60% { opacity: 1; transform: scale(1.08); }
+  to { opacity: 1; transform: scale(1); }
+}
 
 // Main forward actions only; invite, maps, back and secondary actions stay neutral.
 .meeting-create .meeting-create__submit:not(:disabled),
