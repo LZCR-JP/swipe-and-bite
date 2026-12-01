@@ -648,3 +648,107 @@
   .swipe-tutorial__demo-stamp { opacity: 1; }
   .swipe-tutorial__demo-hand { display: none; }
 }
+
+// Cinema deck: preserve portrait images; crop landscapes no further than square.
+// Scoped to the active swipe experience; the preferences form stays untouched.
+.swipes-page:has(.swipe-experience--cinema) {
+  padding-top: 16px;
+  padding-bottom: 16px; // body already reserves room for the fixed bottom nav
+}
+
+.swipe-experience--cinema {
+  .swipe-page-header { margin-bottom: 12px; }
+  .swipe-page-header__title-row { align-items: center; }
+  .swipe-page-header h1 { margin: 0; }
+  .swipe-help-button { margin-top: 0; }
+
+  .swipe-progress--segments {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .swipe-progress__segments {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+  }
+  .swipe-progress__segment {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: #e5e5e5;
+    &.is-complete { background: var(--sb-paprika, #c94627); }
+    &.is-current { background: #f1b4a3; }
+  }
+  .swipe-progress__position {
+    flex: none;
+    color: var(--sb-paprika-ink, #a2351e);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .swipe-card-stack { margin-bottom: 14px; }
+  .swipe-card {
+    background: #211c1a;
+    border-color: #211c1a;
+  }
+  .swipe-card__stage {
+    display: grid;
+    place-items: center;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    height: clamp(200px, calc(100vh - 410px), 540px);
+    height: clamp(200px, calc(100svh - 410px - env(safe-area-inset-bottom, 0px)), 540px);
+    overflow: hidden;
+    background: #211c1a;
+  }
+  .swipe-card__image {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    object-position: center;
+
+    // Only landscape photos are enlarged. The stage caps the height on short screens.
+    &.is-landscape {
+      height: auto;
+      aspect-ratio: 1 / 1;
+      max-height: 100%;
+      object-fit: cover;
+    }
+  }
+  .swipe-card__placeholder { color: #c8bdb8; font-size: 32px; }
+  .swipe-card__content {
+    padding: 14px 17px 17px;
+    min-height: 95px;
+    background: #211c1a;
+  }
+  .swipe-card h2 {
+    color: #fff;
+    font-size: clamp(19px, 5vw, 24px);
+    line-height: 1.2;
+  }
+  .swipe-card__tags { gap: 6px; margin: 9px 0 0; }
+  .swipe-card__vibe {
+    padding: 4px 10px;
+    border: 1px solid #795044;
+    border-radius: 999px;
+    background: #3b2b25;
+    color: #ffd6c9;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .swipe-buttons { grid-template-columns: repeat(2, 72px); gap: 28px; }
+  .swipe-action { height: 72px; min-height: 72px; }
+  .swipe-instruction--cinema { margin: 10px 0 0; font-size: 12px; }
+}
+
+@media (max-height: 680px) {
+  .swipe-experience--cinema {
+    .swipe-card__stage { height: clamp(160px, calc(100svh - 370px), 320px); }
+    .swipe-card__content { min-height: 0; padding: 11px 14px 13px; }
+    .swipe-buttons { grid-template-columns: repeat(2, 60px); }
+    .swipe-action { height: 60px; min-height: 60px; }
+  }
+}

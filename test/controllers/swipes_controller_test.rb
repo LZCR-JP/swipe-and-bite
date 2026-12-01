@@ -25,6 +25,20 @@ class SwipesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "cinema deck shows only strong vibe characteristics and the current card position" do
+    @card.vibe_card.update!(vibe_scores: { "casual" => 95, "lively" => 85, "cozy" => 75, "modern" => 70, "luxury" => 20 })
+    get participant_swipes_path(@participant.token)
+    assert_response :success
+    assert_select ".swipe-card__stage img", count: 1
+    assert_select ".swipe-card__vibe", count: 3
+    assert_select ".swipe-card__vibe", text: "Casual"
+    assert_select ".swipe-card__vibe", text: "Lively"
+    assert_select ".swipe-card__vibe", text: "Cozy"
+    assert_select ".swipe-card__type, .swipe-card__cuisine, .swipe-page-header__eyebrow", count: 0
+    assert_select ".swipe-progress__position", text: "1/1"
+    assert_select ".swipe-progress__segment.is-current", count: 1
+  end
+
   test "finish cannot bypass the swipes" do
     post @finish_path
     assert_nil @participant.reload.completed_at

@@ -1,0 +1,111 @@
+// Brand accent only. Keep the existing monochrome layout and semantic status colors.
+// Loaded last so legacy monochrome rules do not override intentional accents.
+:root {
+  --sb-paprika: #c94627;
+  --sb-paprika-hover: #a9361d;
+  --sb-paprika-ink: #a2351e;
+  --sb-paprika-tint: #fbece5;
+  --sb-paprika-line: #e9b8a8;
+}
+
+// Navigation: one active destination, not four colored icons.
+.bottom-nav__item.active,
+.bottom-nav__item:hover { color: var(--sb-paprika-ink); }
+.bottom-nav__item.active i { background: var(--sb-paprika-tint); }
+.bottom-nav__item:focus-visible { outline-color: var(--sb-paprika); }
+
+// Main forward actions only; invite, maps, back and secondary actions stay neutral.
+.meeting-create .meeting-create__submit:not(:disabled),
+.quick-entry .quick-entry__primary:not(:disabled),
+.participant-join .btn-join-event:not(:disabled),
+.host-lobby .host-lobby__primary:not(:disabled),
+.host-lobby .plan-actions .host-lobby__primary:not(:disabled),
+.host-lobby .plan-actions__swipe:not(:disabled),
+.recommendation-select-button:not(:disabled),
+.restaurant-decision__option--primary:not(:disabled),
+.swipe-action--like:not(:disabled) {
+  background: var(--sb-paprika);
+  border-color: var(--sb-paprika);
+  color: #fff;
+}
+.meeting-create .meeting-create__submit:not(:disabled):hover,
+.quick-entry .quick-entry__primary:not(:disabled):hover,
+.participant-join .btn-join-event:not(:disabled):hover,
+.host-lobby .host-lobby__primary:not(:disabled):hover,
+.host-lobby .plan-actions .host-lobby__primary:not(:disabled):hover,
+.host-lobby .plan-actions__swipe:not(:disabled):hover,
+.recommendation-select-button:not(:disabled):hover,
+.restaurant-decision__option--primary:not(:disabled):hover,
+.swipe-action--like:not(:disabled):hover {
+  background: var(--sb-paprika-hover);
+  border-color: var(--sb-paprika-hover);
+  color: #fff;
+}
+.restaurant-decision__option--primary small { color: #fff; }
+
+// Create plan: accent selected controls without filling the whole form.
+
+.meeting-create input[type="range"],
+.meeting-create input[type="radio"] { accent-color: var(--sb-paprika); }
+.meeting-create [aria-label="Plan schedule"] label:has(input:checked) {
+  background: var(--sb-paprika-tint);
+  border-color: var(--sb-paprika-line) !important; // Bootstrap .border utility is important.
+}
+.meeting-create [aria-label="Plan schedule"] .form-check-input:checked {
+  background-color: var(--sb-paprika);
+  border-color: var(--sb-paprika);
+}
+
+// Progress across host lobby, swipe deck, active plans and group voting.
+.host-lobby .host-lobby__progress::-webkit-progress-value,
+.swipe-progress__bar::-webkit-progress-value,
+.ongoing-card progress::-webkit-progress-value,
+.participant-page--focused .participant-decision progress::-webkit-progress-value {
+  background: var(--sb-paprika);
+}
+.host-lobby .host-lobby__progress::-moz-progress-bar,
+.swipe-progress__bar::-moz-progress-bar,
+.ongoing-card progress::-moz-progress-bar,
+.participant-page--focused .participant-decision progress::-moz-progress-bar {
+  background: var(--sb-paprika);
+}
+.host-lobby .host-lobby__progress-label strong,
+.swipe-progress__label strong { color: var(--sb-paprika-ink); }
+
+// Swipe feedback and the tutorial use the same brand accent.
+.swipe-stamp--like,
+.swipe-tutorial__chip--like { background: var(--sb-paprika); color: #fff; }
+.swipe-tutorial__demo-stamp--like { color: var(--sb-paprika-ink); }
+
+// Post-swipe preferences: selected options are lightly tinted, not solid blocks.
+.quick-entry--finish .finish-availability__slot input:checked + span,
+.quick-entry .quick-entry__chip input:checked + span {
+  background: var(--sb-paprika-tint);
+  border-color: var(--sb-paprika);
+  color: var(--sb-paprika-ink);
+}
+.quick-entry .quick-entry__chip input:checked + span i { color: var(--sb-paprika-ink); }
+.quick-entry--finish .finish-dietary__more summary i { color: var(--sb-paprika-ink); }
+.quick-entry--finish .finish-availability__slot input:focus-visible + span,
+.quick-entry .quick-entry__chip input:focus-visible + span { outline-color: var(--sb-paprika); }
+
+// The selected proposal is paprika; the most popular unselected time stays green.
+.plan-time-picker__radio:checked + .plan-time-picker__tile {
+  background: var(--sb-paprika);
+  border-color: var(--sb-paprika);
+  box-shadow: inset 0 0 0 1px var(--sb-paprika);
+  color: #fff;
+}
+.plan-time-picker__radio:focus-visible + .plan-time-picker__tile { outline-color: var(--sb-paprika); }
+
+// AI recommendation details get a small warm highlight, not a colored whole card.
+.recommendation-why {
+  background: var(--sb-paprika-tint);
+  border-color: var(--sb-paprika-line);
+}
+.recommendation-why summary span i { color: var(--sb-paprika-ink); }
+.match-loading__spinner { border-top-color: var(--sb-paprika); }
+.participant-pick-card--waiting .plan-wait-art > span:nth-child(2),
+.participant-pick-card--waiting .plan-wait-indicator i { background: var(--sb-paprika); }
+
+// RSVP and confirmation retain their existing success/error semantics.

@@ -3,6 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = [
     "card",
+    "image",
     "likeButton",
     "dislikeButton",
     "likeStamp",
@@ -11,6 +12,19 @@ export default class extends Controller {
 
   static values = {
     threshold: { type: Number, default: 110 }
+  }
+
+  // Cached images may load before Stimulus connects; uncached images use the load action.
+  imageTargetConnected(image) {
+    this.updateImageFit(image)
+  }
+
+  fitImage(event) {
+    this.updateImageFit(event.currentTarget)
+  }
+
+  updateImageFit(image) {
+    image.classList.toggle("is-landscape", image.naturalWidth > image.naturalHeight && image.naturalHeight > 0)
   }
 
   start(event) {
