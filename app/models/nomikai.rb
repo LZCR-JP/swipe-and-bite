@@ -1,3 +1,5 @@
+require "digest"
+
 class Nomikai < ApplicationRecord
   STATUSES = ["open", "closed"].freeze
 
@@ -61,12 +63,14 @@ class Nomikai < ApplicationRecord
     end
   end
 
-  def decision_signature
+  def decision_signature(include_time_votes: false)
     selected = candidates.find_by(selected: true)
     votes = selected ? selected.candidate_votes.where(participant_id: voting_participants.select(:id)) : CandidateVote.none
     rsvps = voting_participants.where(attendance: %w[attending declined])
-    [status, decision_state, decision_round, matches_found_at&.to_i, selected&.id, votes.count,
+    signature = [status, decision_state, decision_round, matches_found_at&.to_i, selected&.id, votes.count,
      votes.where(approved: true).count, rsvps.where(attendance: "attending").count, rsvps.where(attendance: "declined").count].join(":")
+    schedule = schedule_signature(include_time_votes: include_time_votes)
+    schedule ? "#{signature}:#{schedule}" : signature
   end
 
   JOIN_CODE_PREFIX = "SWIPE".freeze
@@ -133,8 +137,82 @@ class Nomikai < ApplicationRecord
     update!(join_code: self.class.generate_join_code)
   end
 
+  # Use the calendar date in Japan, without changing the application's time zone.
+  def self.today_in_japan
+    Time.current.in_time_zone("Tokyo").to_date
+  end
+
+  def self.time_slots_for(meal)
+    hours = meal == "lunch" ? (11..15) : (17..22)
+    hours.flat_map { |hour| [format("%02d:00", hour), format("%02d:30", hour)] }[0...-1]
+  end
+
+  def time_slots
+    self.class.time_slots_for(meal_period)
+  end
+
+  def scheduled_date
+    event_date&.in_time_zone("Tokyo")&.to_date
+  end
+
+  def scheduled_date=(value)
+    date = Date.iso8601(value.to_s)
+    self.event_date = Time.find_zone!("Tokyo").local(date.year, date.month, date.day)
+  rescue ArgumentError
+    self.event_date = nil
+  end
+
+  def schedule_label
+    return unless scheduled_date
+
+    time_label = start_time.presence || ("Time TBD" if time_mode == "vote")
+    time_label = "#{time_label} (proposed)" if time_mode == "vote" && start_time.present? && !confirmed?
+    [scheduled_date.strftime("%a, %b %-d, %Y"), time_label].compact.join(" · ")
+  end
+
+  def time_voting_open?
+    time_mode == "vote" && collecting_swipes?
+  end
+
+  def time_vote_counts
+    ballots = voting_participants.where.not(time_vote_submitted_at: nil).pluck(:available_times)
+    time_slots.index_with { |slot| ballots.count { |ballot| Array(ballot).include?(slot) } }
+  end
+
+  def schedule_signature(include_time_votes: false)
+    return if time_mode.blank?
+
+    parts = [scheduled_date, time_mode, start_time]
+    if include_time_votes && time_mode == "vote" && ongoing?
+      parts << Digest::SHA256.hexdigest(voting_participants.order(:id).pluck(:id, :available_times, :time_vote_submitted_at).to_json)
+    end
+    parts.join("|")
+  end
+
   def accepting_participants?
-    collecting_swipes? && (event_date.nil? || event_date.future?)
+    return false unless collecting_swipes?
+    return event_date.nil? || event_date.future? if time_mode.blank? # legacy plans
+
+    scheduled_date.present? && scheduled_date >= self.class.today_in_japan
+  end
+
+  validate :validate_schedule
+
+  def validate_schedule
+    return if time_mode.blank? && !will_save_change_to_time_mode?
+
+    if persisted? && collecting_swipes? && (will_save_change_to_event_date? || will_save_change_to_meal_period? || will_save_change_to_time_mode?) &&
+       participants.where.not(time_vote_submitted_at: nil).exists?
+      errors.add(:event_date, "and meal/time mode cannot change after availability has been submitted")
+    end
+    errors.add(:time_mode, "is invalid") unless %w[fixed vote].include?(time_mode)
+    errors.add(:event_date, "is required") if scheduled_date.nil?
+    if scheduled_date && (new_record? || will_save_change_to_event_date?) && scheduled_date < self.class.today_in_japan
+      errors.add(:event_date, "cannot be in the past")
+    end
+    if time_mode == "fixed" || start_time.present?
+      errors.add(:start_time, "must match the meal period") unless time_slots.include?(start_time)
+    end
   end
 
   def current_participant_count

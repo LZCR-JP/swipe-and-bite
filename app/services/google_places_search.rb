@@ -95,12 +95,25 @@ class GooglePlacesSearch
 
     places = places.uniq { |place| place.fetch("id") }
                    .reject { |place| @seen_ids.include?(place.fetch("id")) }
-                   .first(3)
 
-    if @next_page_token.present?
+    pending_ids = @continuation&.fetch("pending_ids", []) || []
+
+    if pending_ids.any?
+      indexed = places.index_by { |place| place.fetch("id") }
+      ranked = pending_ids.filter_map { |id| indexed[id] }
+    else
+      preferences = NomikaiPreferenceSummary.new(@nomikai).call
+      ranked = RestaurantRanker.new(preferences).call(places)
+    end
+
+    places = ranked.first(3)
+    remaining_ids = ranked.drop(3).map { |place| place.fetch("id") }
+
+    if remaining_ids.any? || @next_page_token.present?
       @next_state = {
         "query" => @query,
-        "page_token" => @next_page_token,
+        "page_token" => remaining_ids.any? ? @page_token : @next_page_token,
+        "pending_ids" => remaining_ids,
         "seen_ids" => @seen_ids + places.map { |place| place.fetch("id") },
         "used_fallback" => @used_fallback,
         "filters" => @active_filters.deep_stringify_keys,
@@ -203,7 +216,7 @@ class GooglePlacesSearch
 
     request["X-Goog-FieldMask"] = field_mask
 
-    payload = (@request_filters || @active_filters || search_filters).merge(textQuery: query, pageSize: 3)
+    payload = (@request_filters || @active_filters || search_filters).merge(textQuery: query, pageSize: 9)
     payload[:pageToken] = @page_token if @page_token.present?
     request.body = JSON.generate(payload)
     request
@@ -216,8 +229,7 @@ class GooglePlacesSearch
       regionCode: "JP",
       rankPreference: "RELEVANCE"
     }
-    levels = budget_price_levels
-    payload[:priceLevels] = levels if levels.any?
+    # Rank by actual price estimates instead of coarse price levels.
     restriction = location_restriction
     payload[:locationRestriction] = restriction if restriction
     payload

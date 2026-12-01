@@ -5,7 +5,7 @@ const shownInDocument = new Set()
 
 export default class extends Controller {
   static values = { url: String }
-  static targets = ["banner", "link", "heading", "description", "celebration", "confetti", "photoFrame", "photo", "credits", "restaurant", "address", "planLink"]
+  static targets = ["banner", "link", "heading", "description", "celebration", "confetti", "photoFrame", "photo", "credits", "restaurant", "address", "schedule", "planLink"]
 
   connect() {
     this.connected = true
@@ -60,7 +60,7 @@ export default class extends Controller {
       }
       this.activeKey = update.key
       this.headingTarget.textContent = update.state === "confirmed" ? "It's confirmed!" : "Time to vote"
-      this.descriptionTarget.textContent = update.title + " · View plan"
+      this.descriptionTarget.textContent = [update.title, update.schedule, "View plan"].filter(Boolean).join(" · ")
       this.linkTarget.href = update.path
       // A notification is consumed on display, not on click or dismissal.
       this.markSeen(update.key)
@@ -77,6 +77,8 @@ export default class extends Controller {
     if (document.querySelector("dialog[open]")) return
     this.restaurantTarget.textContent = update.restaurant
     this.addressTarget.textContent = update.address || ""
+    this.scheduleTarget.textContent = update.schedule || ""
+    this.scheduleTarget.hidden = !update.schedule
     this.planLinkTarget.href = update.path
     this.photoFrameTarget.hidden = true
     this.photoTarget.removeAttribute("src")

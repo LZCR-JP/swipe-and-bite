@@ -11,6 +11,7 @@
     <main class="swipe-experience" data-controller="swipe-tutorial">
       <header class="swipe-page-header">
         <span class="swipe-page-header__eyebrow">YOUR GROUP’S VIBE</span>
+        <% if @nomikai.schedule_label %><p class="swipe-instruction"><%= @nomikai.schedule_label %></p><% end %>
         <div class="swipe-page-header__title-row">
           <h1>Choose your vibe <span class="sb-emoji" aria-hidden="true">👀</span></h1>
           <button type="button" class="swipe-help-button" data-action="swipe-tutorial#open" aria-label="How swiping works" title="How swiping works">
@@ -79,22 +80,56 @@
     <section class="quick-entry quick-entry--finish">
       <span class="quick-entry__check"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
       <p class="quick-entry__sub">Swipes done. One last step</p>
-      <h2>Any dietary restrictions? <span class="sb-emoji" aria-hidden="true">🥗</span></h2>
-      <p class="quick-entry__sub">Select any that apply, then tap Finish to send your preferences to the host.</p>
       <%= form_with url: finish_participant_swipes_path(@participant.token), method: :post, scope: :participant do |f| %>
-        <fieldset class="quick-entry__choices">
-          <legend class="visually-hidden">Dietary restrictions</legend>
-          <% Participant::DIETARY_RESTRICTIONS.each_with_index do |restriction, i| %>
-            <label class="quick-entry__chip" for="dietary_<%= i %>">
-              <%= check_box_tag "participant[restrictions][]", restriction, @participant.restrictions.include?(restriction), id: "dietary_#{i}" %>
-              <span><i class="fa-solid fa-check" aria-hidden="true"></i><%= restriction %></span>
+        <% if @nomikai.time_mode == "vote" && !@participant.host? %>
+          <%= render "participants/time_vote", plan: @nomikai, participant: @participant %>
+        <% end %>
+
+        <section class="finish-dietary" aria-labelledby="finish-dietary-title">
+          <h2 id="finish-dietary-title">Dietary restrictions <span class="sb-emoji" aria-hidden="true">🥗</span></h2>
+          <p class="finish-hint">Optional · Select any that apply.</p>
+          <% common = ["Vegetarian", "Vegan", "Halal", "Gluten-free", "Dairy-free", "Shellfish allergy", "Peanut allergy"] %>
+          <fieldset class="quick-entry__choices finish-dietary__choices">
+            <legend class="visually-hidden">Common dietary restrictions</legend>
+            <% common.each do |restriction| %>
+              <% id = "dietary_#{restriction.parameterize}" %>
+              <label class="quick-entry__chip" for="<%= id %>">
+                <%= check_box_tag "participant[restrictions][]", restriction, @participant.restrictions.include?(restriction), id: id %>
+                <span><i class="fa-solid fa-check" aria-hidden="true"></i><%= restriction %></span>
+              </label>
+            <% end %>
+            <label class="quick-entry__chip" for="participant_non_drinker">
+              <%= f.check_box :non_drinker, checked: @participant.non_drinker? %>
+              <span><i class="fa-solid fa-check" aria-hidden="true"></i>No alcohol</span>
             </label>
-          <% end %>
-          <label class="quick-entry__chip" for="participant_non_drinker">
-            <%= f.check_box :non_drinker, checked: @participant.non_drinker? %>
-            <span><i class="fa-solid fa-check" aria-hidden="true"></i>No alcohol</span>
-          </label>
-        </fieldset>
+          </fieldset>
+          <% remaining = Participant::DIETARY_RESTRICTIONS - common %>
+          <details class="finish-dietary__more" <%= "open" if (@participant.restrictions & remaining).any? %>>
+            <summary>
+              <span>More restrictions <small>(<%= remaining.size %>)</small></span>
+              <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+            </summary>
+            <% Participant::DIETARY_GROUPS.each do |heading, restrictions| %>
+              <% options = restrictions - common %>
+              <% next if options.empty? %>
+              <fieldset class="quick-entry__choices finish-dietary__choices">
+                <legend><%= heading %></legend>
+                <% options.each do |restriction| %>
+                  <% id = "dietary_#{restriction.parameterize}" %>
+                  <label class="quick-entry__chip" for="<%= id %>">
+                    <%= check_box_tag "participant[restrictions][]", restriction, @participant.restrictions.include?(restriction), id: id %>
+                    <span><i class="fa-solid fa-check" aria-hidden="true"></i><%= restriction %></span>
+                  </label>
+                <% end %>
+              </fieldset>
+            <% end %>
+          </details>
+          <div class="quick-entry__field finish-dietary__note">
+            <%= f.label :other_restrictions, "Anything else? (Optional)" %>
+            <%= f.text_area :other_restrictions, rows: 2, maxlength: 300, class: "form-control", value: @participant.restrictions.find { |item| item.start_with?("Other: ") }&.delete_prefix("Other: "), placeholder: "e.g. No raw fish" %>
+          </div>
+          <p class="finish-hint">For allergies, confirm directly with the restaurant before eating.</p>
+        </section>
         <%= f.submit "Finish", class: "quick-entry__primary" %>
       <% end %>
     </section>

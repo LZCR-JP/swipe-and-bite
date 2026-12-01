@@ -3,7 +3,13 @@ class Participant < ApplicationRecord
   belongs_to :invitation, optional: true
   belongs_to :user, optional: true
 
-  DIETARY_RESTRICTIONS = ["Vegetarian", "Vegan", "Halal", "Gluten-free", "Seafood allergy", "Nut allergy"].freeze
+  DIETARY_GROUPS = {
+    "Dietary preferences" => ["Vegetarian", "Vegan", "Pescatarian", "No raw food", "No spicy food"],
+    "Religious and cultural requirements" => ["Halal", "Kosher", "No pork", "No beef"],
+    "Intolerances" => ["Gluten-free", "Dairy-free", "Lactose-free"],
+    "Allergies" => ["Seafood allergy", "Fish allergy", "Shellfish allergy", "Crab allergy", "Shrimp allergy", "Nut allergy", "Peanut allergy", "Tree nut allergy", "Egg allergy", "Milk allergy", "Wheat allergy", "Soy allergy", "Sesame allergy", "Buckwheat allergy"]
+  }.freeze
+  DIETARY_RESTRICTIONS = DIETARY_GROUPS.values.flatten.freeze
   ATTENDANCE_STATES = %w[pending attending declined].freeze
   validates :attendance, inclusion: { in: ATTENDANCE_STATES }, allow_nil: true
   scope :attending, -> { where(attendance: "attending") }

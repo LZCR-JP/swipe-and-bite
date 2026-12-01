@@ -13,6 +13,7 @@
     <h2><%= plan_title(@nomikai) %></h2>
     <p class="quick-entry__sub">Hosted by <%= @nomikai.user.name %></p>
     <dl class="quick-entry__facts">
+      <% if @nomikai.schedule_label %><div><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><dt>When</dt><dd><%= @nomikai.schedule_label %></dd></div><% end %>
       <div><i class="fa-solid fa-location-dot" aria-hidden="true"></i><dt>Location</dt><dd>
         <% if @nomikai.latitude.present? && @nomikai.longitude.present? %>
           <%= link_to (@nomikai.area == "Selected on map" ? "Meeting point" : @nomikai.area), "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode("#{@nomikai.latitude},#{@nomikai.longitude}")}", target: "_blank", rel: "noopener noreferrer" %>

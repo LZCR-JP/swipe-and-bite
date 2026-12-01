@@ -1,0 +1,28 @@
+<section class="plan-time-picker" aria-label="Time voting results">
+  <% counts = plan.time_vote_counts %>
+  <% total = plan.voting_participants.count %>
+  <% answered = plan.voting_participants.where.not(time_vote_submitted_at: nil).count %>
+  <% highest = counts.values.max.to_i %>
+  <p class="plan-time-picker__summary"><%= answered %> of <%= total %> guests shared availability</p>
+  <%= form_with url: select_candidate_nomikai_path(plan, candidate_id: candidate_id), method: :patch do %>
+    <%= hidden_field_tag :decision, total.zero? ? "confirm" : "vote" %>
+    <fieldset class="plan-time-picker__fieldset">
+      <legend>Start time</legend>
+      <p class="plan-time-picker__hint">Choose a time to propose to your group.</p>
+      <div class="plan-time-picker__grid">
+        <% counts.each do |slot, count| %>
+          <% top = highest.positive? && count == highest %>
+          <label class="plan-time-picker__option<%= ' plan-time-picker__option--top' if top %>">
+            <%= radio_button_tag :start_time, slot, false, required: true, id: "proposed_time_#{slot.delete(':')}", class: "plan-time-picker__radio" %>
+            <span class="plan-time-picker__tile">
+              <strong><%= slot %></strong>
+              <span class="plan-time-picker__count"><%= count %>/<%= total %> available</span>
+              <% if top %><span class="plan-time-picker__top">Top pick</span><% end %>
+            </span>
+          </label>
+        <% end %>
+      </div>
+    </fieldset>
+    <%= submit_tag(total.zero? ? "Confirm plan" : "Start voting", class: "host-lobby__primary plan-time-picker__submit") %>
+  <% end %>
+</section>

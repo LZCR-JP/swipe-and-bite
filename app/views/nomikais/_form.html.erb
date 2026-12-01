@@ -1,5 +1,5 @@
 <div class="meeting-create" data-controller="meeting-map" data-meeting-map-key-value="<%= ENV.fetch('GOOGLE_MAPS_BROWSER_KEY', '') %>">
-  <%= form_with model: @nomikai, class: "meeting-create__form", data: { action: "submit->meeting-map#submit" } do |f| %>
+  <%= form_with model: @nomikai, class: "meeting-create__form", data: { controller: "plan-schedule", action: "submit->meeting-map#submit change->plan-schedule#refresh" } do |f| %>
     <% if @nomikai.errors.any? %>
       <div class="meeting-create__errors" role="alert"><%= @nomikai.errors.full_messages.join(" · ") %></div>
     <% end %>
@@ -39,6 +39,7 @@
           </label>
         <% end %>
       </div>
+      <%= render "schedule_fields", f: f %>
       <div class="meeting-create__line">
         <div><strong>People</strong><small>Including you</small></div>
         <div class="meeting-create__stepper">

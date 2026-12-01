@@ -1,3 +1,10 @@
+<% if @nomikai.time_mode == "vote" %>
+  <% if @nomikai.decision_state != "voting" %>
+    <%= link_to button_label, candidate_decision_nomikai_path(@nomikai, candidate_id: candidate_id), class: button_class %>
+  <% elsif @nomikai.all_votes_received? && @nomikai.start_time.present? %>
+    <%= button_to "Confirm plan", select_candidate_nomikai_path(@nomikai, candidate_id: candidate_id), method: :patch, params: { decision: "confirm" }, class: button_class, form: { data: { turbo_confirm: "Confirm this restaurant and start time for everyone?" } } %>
+  <% end %>
+<% else %>
 <div class="restaurant-decision" data-controller="restaurant-decision" data-action="turbo:before-cache@document->restaurant-decision#close">
   <%= link_to button_label, candidate_decision_nomikai_path(@nomikai, candidate_id: candidate_id),
       class: button_class, data: { action: "restaurant-decision#open", restaurant_decision_target: "trigger" },
@@ -29,3 +36,4 @@
     </div>
   </dialog>
 </div>
+<% end %>

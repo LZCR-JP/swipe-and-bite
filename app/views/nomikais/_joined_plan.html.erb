@@ -9,6 +9,7 @@
     <span class="joined-plan-card__body">
       <strong><%= plan_list_title(plan) %></strong>
       <small><%= plan.area == 'Selected on map' ? 'Meeting point' : plan.area %> · <%= plan.group_size %> people</small>
+      <% if plan.schedule_label %><small><%= plan.schedule_label %></small><% end %>
       <span class="joined-plan-card__state"><%= labels.fetch(state) %></span>
     </span>
     <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>

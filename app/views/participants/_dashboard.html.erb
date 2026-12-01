@@ -20,17 +20,22 @@
       <% end %>
     </header>
 
+    <% if @nomikai.schedule_label %>
+      <p class="text-center my-3"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> <%= @nomikai.schedule_label %></p>
+    <% end %>
+
     <% if @selected_candidate.present? %>
       <div class="participant-focus-heading" aria-live="polite">
         <% if @nomikai.confirmed? %>
           <%= render "shared/status_badge", status: "confirmed", label: "Restaurant confirmed" %>
           <h1>It's confirmed!</h1>
+          <% if @nomikai.schedule_label %><p><strong><%= @nomikai.schedule_label %></strong></p><% end %>
           <p><span class="sb-emoji" aria-hidden="true">🎉</span> See you there.</p>
         <% elsif voted %>
           <h1>Vote submitted</h1>
           <p><%= @nomikai.all_votes_received? ? "Waiting for host confirmation" : "Waiting for the remaining votes" %></p>
         <% else %>
-          <h1>Host picked a restaurant</h1>
+          <h1><%= @nomikai.time_mode == "vote" ? "Your host proposed a plan" : "Host picked a restaurant" %></h1>
           <p><span class="sb-emoji" aria-hidden="true">👀</span> Take a look and cast your vote.</p>
         <% end %>
       </div>
@@ -87,8 +92,12 @@
             <% votes_count = @selected_candidate.candidate_votes.where(participant_id: @nomikai.voting_participants.select(:id)).count %>
             <div class="participant-decision__progress"><span>Votes submitted</span><strong><%= votes_count %> / <%= eligible_count %></strong></div>
             <progress max="<%= [eligible_count, 1].max %>" value="<%= votes_count %>" aria-label="Votes submitted"></progress>
+            <% if @nomikai.time_mode == "vote" %>
+              <p>Available times: <%= @participant.available_times.presence&.join(", ") || "None" %></p>
+            <% end %>
           <% else %>
-            <h2>Does this work for you?</h2>
+            <h2><%= @nomikai.time_mode == "vote" ? "Does this restaurant and time work for you?" : "Does this work for you?" %></h2>
+            <% if @nomikai.time_mode == "vote" %><p><strong><%= @nomikai.schedule_label %></strong></p><% end %>
             <div class="participant-vote-actions">
               <%= button_to participant_candidate_votes_path(@participant.token), method: :post, params: { candidate_id: @selected_candidate.id, approved: true, decision_round: @nomikai.decision_round }, class: "participant-vote-button participant-vote-button--approve" do %>
                 <i class="fa-solid fa-check" aria-hidden="true"></i> I'm in

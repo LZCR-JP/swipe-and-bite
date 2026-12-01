@@ -83,6 +83,8 @@ class NomikaiPreferenceSummary
     end
 
     feedback.each do |card|
+      next unless %w[venue people].include?(card[:image_type])
+
       card[:vibe_scores].each do |name, score|
         next unless score.is_a?(Numeric) && score.between?(0, 100)
 

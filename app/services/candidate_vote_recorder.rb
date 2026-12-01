@@ -21,7 +21,7 @@ class CandidateVoteRecorder
       raise VotingClosed if @vote.persisted?
       @vote.update!(approved: approval)
       votes = candidate.candidate_votes.where(participant_id: eligible.select(:id))
-      if votes.count == eligible.count && votes.where(approved: false).exists?
+      if nomikai.time_mode != "vote" && votes.count == eligible.count && votes.where(approved: false).exists?
         nomikai.update!(decision_state: "rejected")
       end
       # Even unanimous approval is advisory. Only the host can confirm.
