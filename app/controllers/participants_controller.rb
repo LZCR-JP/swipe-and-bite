@@ -48,6 +48,12 @@ class ParticipantsController < ApplicationController
     @nomikai = @participant.nomikai
     return redirect_to nomikai_path(@nomikai) if current_user && current_user.id == @nomikai.user_id
     return head :forbidden if @participant.host?
+
+    # Polling safety net for the live dashboard. Answered before any Google lookup.
+    if request.format.json?
+      expires_now
+      return render json: { signature: @nomikai.live_signature(:guests) }
+    end
     @swipes = @participant.swipes.includes(nomikai_vibe_card: :vibe_card).order(:created_at)
     @liked_vibes = @swipes.filter_map { |swipe| swipe.nomikai_vibe_card.vibe_card.title if swipe.liked? }
     @passed_vibes = @swipes.filter_map { |swipe| swipe.nomikai_vibe_card.vibe_card.title unless swipe.liked? }

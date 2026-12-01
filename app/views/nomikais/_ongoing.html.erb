@@ -1,7 +1,7 @@
 <% completed = gathering.participants.count { |participant| participant.completed_at.present? } %>
 <% total = [gathering.group_size.to_i, 1].max %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
-<section class="ongoing-card" data-controller="live-refresh">
+<section class="ongoing-card" <%= tag.attributes(data: { controller: "live-refresh", live_refresh_url_value: progress_nomikai_path(gathering), live_refresh_signature_value: gathering.live_signature(:host) }) %>>
   <%= turbo_stream_from gathering, :host, id: dom_id(gathering, :host_stream) %>
   <div class="gathering-status"><span class="gathering-status__dot"></span> In progress</div>
   <h2><%= plan_title(gathering) %></h2>

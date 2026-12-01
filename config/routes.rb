@@ -13,6 +13,7 @@ Rails.application.routes.draw do
   resources :nomikais do
 
     member do
+      get :progress
       get :confirmation_photo
       patch :close
       post :start_host_swipes

@@ -126,10 +126,54 @@ class LiveUpdatesTest < ActionDispatch::IntegrationTest
     assert_not Nomikai.exists?(@plan.id)
   end
 
-  test "the polling endpoint is gone" do
+  # Polling safety net: live-refresh polls every 15 s and morphs when the signature changes.
+  test "host progress signature matches the page and changes when guests join and finish" do
     sign_in @host
-    get "/nomikais/#{@plan.id}/progress"
+    get nomikai_path(@plan)
+    rendered = live_refresh_attribute("signature")
+    assert_equal progress_nomikai_path(@plan), live_refresh_attribute("url")
+
+    assert_equal rendered, progress_signature
+    guest = @plan.participants.create!(nickname: "Guest 1")
+    joined = progress_signature
+    assert_not_equal rendered, joined
+    guest.update!(completed_at: Time.current)
+    assert_not_equal joined, progress_signature
+  end
+
+  test "Plans card polls the host progress endpoint" do
+    sign_in @host
+    get nomikais_path
+
+    assert_equal progress_nomikai_path(@plan), live_refresh_attribute("url")
+    rendered = live_refresh_attribute("signature")
+    assert_equal rendered, progress_signature
+  end
+
+  test "another account cannot read a plan's progress" do
+    sign_in User.create!(name: "Stranger", email: "stranger@example.com", password: "password123")
+
+    get progress_nomikai_path(@plan), as: :json
+
     assert_response :not_found
+  end
+
+  test "guest dashboard signature matches the page and changes when another guest votes" do
+    guest = @plan.participants.create!(nickname: "Guest 1", completed_at: Time.current)
+    other = @plan.participants.create!(nickname: "Guest 2", completed_at: Time.current)
+    @plan.update!(matches_found_at: Time.current)
+    sign_in @host
+    patch select_candidate_nomikai_path(@plan, candidate_id: @candidate.id), params: { decision: "vote" }
+    sign_out @host
+
+    get participant_path(guest.token)
+    rendered = live_refresh_attribute("signature")
+    assert_equal participant_path(guest.token, format: :json), live_refresh_attribute("url")
+    assert_equal rendered, guest_signature(guest)
+
+    post participant_candidate_votes_path(other.token),
+         params: { candidate_id: @candidate.id, decision_round: @plan.reload.decision_round, approved: true }
+    assert_not_equal rendered, guest_signature(guest)
   end
 
   private
@@ -149,6 +193,22 @@ class LiveUpdatesTest < ActionDispatch::IntegrationTest
 
   def assert_no_stream_source(streamables)
     assert_select "turbo-cable-stream-source[signed-stream-name=?]", signed_stream(streamables), count: 0
+  end
+
+  def live_refresh_attribute(name)
+    css_select("[data-controller=live-refresh]").first&.[]("data-live-refresh-#{name}-value")
+  end
+
+  def progress_signature
+    get progress_nomikai_path(@plan), as: :json
+    assert_response :success
+    response.parsed_body.fetch("signature")
+  end
+
+  def guest_signature(guest)
+    get participant_path(guest.token, format: :json)
+    assert_response :success
+    response.parsed_body.fetch("signature")
   end
 
   def assert_refresh_broadcast(streamables)

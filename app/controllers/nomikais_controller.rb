@@ -1,7 +1,7 @@
 class NomikaisController < ApplicationController
   before_action :authenticate_user!, except: %i[index participant_updates confirmation_photo]
   before_action :set_nomikai,
-                only: %i[show destroy close recommendations recommendations_landing select_candidate candidate_decision
+                only: %i[show destroy close progress recommendations recommendations_landing select_candidate candidate_decision
                          start_host_swipes cancel_voting]
 
   def index
@@ -184,6 +184,12 @@ class NomikaisController < ApplicationController
     else
       redirect_to nomikais_path, status: :see_other
     end
+  end
+
+  # Polling safety net for live pages (live-refresh controller); pushes over Action Cable come first.
+  def progress
+    expires_now
+    render json: { signature: @nomikai.live_signature(:host) }
   end
 
   def recommendations

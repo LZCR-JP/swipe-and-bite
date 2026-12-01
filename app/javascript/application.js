@@ -18,3 +18,9 @@ document.addEventListener("turbo:before-morph-attribute", (event) => {
   if (attributeName === "connected" && tag === "turbo-cable-stream-source") event.preventDefault()
   if (attributeName === "open" && mutationType === "remove" && tag === "details") event.preventDefault()
 })
+
+// A morph must not touch an open dialog: removing its `open` attribute hides a modal without
+// closing it, leaving the page inert (and wipes content its controller filled in).
+document.addEventListener("turbo:before-morph-element", (event) => {
+  if (event.target.localName === "dialog" && event.target.open) event.preventDefault()
+})

@@ -10,7 +10,7 @@
 
 <% live = @nomikai.ongoing? || @nomikai.confirmed? %>
 <% turbo_refreshes_with method: :morph, scroll: :preserve if live %>
-<main class="participant-page participant-page--focused" <%= tag.attributes(data: { controller: "live-refresh" }) if live %>>
+<main class="participant-page participant-page--focused" <%= tag.attributes(data: { controller: "live-refresh", live_refresh_url_value: participant_path(@participant.token, format: :json), live_refresh_signature_value: @nomikai.live_signature(:guests) }) if live %>>
   <%= turbo_stream_from @nomikai, :guests, id: dom_id(@nomikai, :guest_stream) if live %>
   <div class="participant-dashboard">
     <header class="participant-focus-header">

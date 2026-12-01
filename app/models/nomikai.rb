@@ -1,3 +1,5 @@
+require "digest"
+
 class Nomikai < ApplicationRecord
   STATUSES = ["open", "closed"].freeze
 
@@ -59,6 +61,16 @@ class Nomikai < ApplicationRecord
       update!(decision_state: "confirmed", confirmed_at: Time.current, status: "closed")
       voting_participants.update_all(attendance: "pending")
     end
+  end
+
+  def decision_signature(include_time_votes: false)
+    selected = candidates.find_by(selected: true)
+    votes = selected ? selected.candidate_votes.where(participant_id: voting_participants.select(:id)) : CandidateVote.none
+    rsvps = voting_participants.where(attendance: %w[attending declined])
+    signature = [status, decision_state, decision_round, matches_found_at&.to_i, selected&.id, votes.count,
+     votes.where(approved: true).count, rsvps.where(attendance: "attending").count, rsvps.where(attendance: "declined").count].join(":")
+    schedule = schedule_signature(include_time_votes: include_time_votes)
+    schedule ? "#{signature}:#{schedule}" : signature
   end
 
   JOIN_CODE_PREFIX = "SWIPE".freeze
@@ -174,6 +186,16 @@ class Nomikai < ApplicationRecord
     time_slots.index_with { |slot| ballots.count { |ballot| Array(ballot).include?(slot) } }
   end
 
+  def schedule_signature(include_time_votes: false)
+    return if time_mode.blank?
+
+    parts = [scheduled_date, time_mode, start_time]
+    if include_time_votes && time_mode == "vote" && ongoing?
+      parts << Digest::SHA256.hexdigest(voting_participants.order(:id).pluck(:id, :available_times, :time_vote_submitted_at).to_json)
+    end
+    parts.join("|")
+  end
+
   def accepting_participants?
     return false unless collecting_swipes?
     return event_date.nil? || event_date.future? if time_mode.blank? # legacy plans
@@ -208,6 +230,15 @@ class Nomikai < ApplicationRecord
 
     Turbo::StreamsChannel.broadcast_refresh_to(self, :guests)
     Turbo::StreamsChannel.broadcast_action_to(self, :notifications, action: :plan_update)
+  end
+
+  # Polling safety net (live-refresh controller, every 15 s) compares this with the value
+  # rendered in the page. The host's value also tracks the lobby: joined, finished, group size.
+  def live_signature(audience)
+    return decision_signature unless audience == :host
+
+    [decision_signature(include_time_votes: true), participants.count,
+     participants.where.not(completed_at: nil).count, group_size].join(":")
   end
 
   def current_participant_count
