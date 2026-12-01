@@ -24,6 +24,9 @@ class Participant < ApplicationRecord
   validates :non_drinker, inclusion: { in: [true, false] }
 
   after_create :accept_invitation, if: :invitation
+  # Joining, finishing swipes and RSVPs change what the host sees, not what other guests see.
+  # Skipped when the whole plan is being deleted.
+  after_commit -> { nomikai.broadcast_live_update(guests: false) unless nomikai.nil? || nomikai.destroyed? }
 
   def host?
     user_id.present? && user_id == nomikai.user_id

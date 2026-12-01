@@ -49,9 +49,10 @@ class ParticipantsController < ApplicationController
     return redirect_to nomikai_path(@nomikai) if current_user && current_user.id == @nomikai.user_id
     return head :forbidden if @participant.host?
 
+    # Polling safety net for the live dashboard. Answered before any Google lookup.
     if request.format.json?
       expires_now
-      return render json: { signature: @nomikai.decision_signature }
+      return render json: { signature: @nomikai.live_signature(:guests) }
     end
     @swipes = @participant.swipes.includes(nomikai_vibe_card: :vibe_card).order(:created_at)
     @liked_vibes = @swipes.filter_map { |swipe| swipe.nomikai_vibe_card.vibe_card.title if swipe.liked? }
@@ -65,7 +66,7 @@ class ParticipantsController < ApplicationController
     @restaurant_details = {}
     if @selected_candidate
       venue = @selected_candidate.venue
-      # Fetch only on the HTML view, never on the five-second status poll.
+      # Fetched per page view (including live refreshes); not cached yet.
       # Photo references and prices are used for this response, not persisted.
       @restaurant_details = GooglePlaceDetails.new(
         venue.google_place_id, include_photo: true, include_price_range: true

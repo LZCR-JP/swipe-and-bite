@@ -186,34 +186,10 @@ class NomikaisController < ApplicationController
     end
   end
 
+  # Polling safety net for live pages (live-refresh controller); pushes over Action Cable come first.
   def progress
     expires_now
-    people = @nomikai.participants.order(:created_at).to_a
-    completed = people.count { |person| person.completed_at.present? }
-    payload = {
-      ongoing: @nomikai.ongoing?,
-      joined: people.size,
-      completed: completed,
-      total: @nomikai.group_size,
-      matches_ready: @nomikai.matches_ready?,
-      decision_state: @nomikai.decision_state,
-      signature: @nomikai.decision_signature(include_time_votes: true)
-    }
-    if params[:view] == "lobby"
-      payload[:guest_joined] = people.count { |person| !person.host? }
-      payload[:guest_total] = [@nomikai.group_size - 1, 0].max
-      payload[:ongoing] = @nomikai.collecting_swipes?
-    end
-    if params[:view] == "lobby" && payload[:ongoing]
-      signature = [people.size, completed, @nomikai.group_size].join(":")
-      payload[:signature] = signature
-      if params[:signature] != signature
-        payload[:html] =
-          render_to_string(partial: "nomikais/crew_progress", locals: { nomikai: @nomikai, people: people },
-                           formats: [:html])
-      end
-    end
-    render json: payload
+    render json: { signature: @nomikai.live_signature(:host) }
   end
 
   def recommendations

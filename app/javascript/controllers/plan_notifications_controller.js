@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { onStreamReconnect } from "controllers/stream_reconnect"
 
 // Survives Stimulus reconnects and Turbo navigation even if storage is unavailable.
 const shownInDocument = new Set()
@@ -12,17 +13,22 @@ export default class extends Controller {
     if (this.celebrationTarget.open) this.celebrationTarget.close()
     this.bannerTarget.hidden = true
     this.activeKey = null
+    // Updates are pushed as `plan:update` events (see application.js); these cover the gaps:
+    // coming back to the tab, closing a dialog, and reconnecting after a dropped connection.
     this.onVisible = () => { if (!document.hidden) this.refresh() }
+    this.onDialogClosed = () => { if (this.missed) this.refresh() }
     document.addEventListener("visibilitychange", this.onVisible)
-    this.timer = setInterval(() => this.refresh(), 5000)
+    document.addEventListener("close", this.onDialogClosed, true)
+    this.reconnects = onStreamReconnect(this.element, () => this.refresh())
     this.refresh()
   }
 
   disconnect() {
     this.connected = false
-    clearInterval(this.timer)
     clearTimeout(this.hideTimer)
     document.removeEventListener("visibilitychange", this.onVisible)
+    document.removeEventListener("close", this.onDialogClosed, true)
+    this.reconnects.disconnect()
     const request = this.request
     this.request = null
     request?.abort()
@@ -37,7 +43,12 @@ export default class extends Controller {
   }
 
   async refresh() {
-    if (!this.connected || document.hidden || this.request || document.querySelector("dialog[open]")) return
+    if (!this.connected) return
+    // Without polling, a skipped update has to be fetched later, not dropped.
+    if (this.request) { this.queued = true; return }
+    if (document.hidden || document.querySelector("dialog[open]")) { this.missed = true; return }
+    this.missed = false
+    this.queued = false
     const request = new AbortController()
     this.request = request
     try {
@@ -69,7 +80,10 @@ export default class extends Controller {
     } catch (error) {
       // The Plans page remains usable during a temporary connection failure.
     } finally {
-      if (this.request === request) this.request = null
+      if (this.request === request) {
+        this.request = null
+        if (this.queued) this.refresh()
+      }
     }
   }
 

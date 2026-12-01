@@ -86,6 +86,13 @@ class Nomikai < ApplicationRecord
 
   has_secure_token :share_token
 
+  # Live updates over Action Cable (Solid Cable). Pages subscribe with `turbo_stream_from`:
+  #   [plan, :host]          the host's plan page and Plans card; refreshes (morphs) in place
+  #   [plan, :guests]        each guest's plan dashboard; refreshes in place
+  #   [plan, :notifications] the layout's toast/celebration listener (custom `plan_update` action),
+  #                          so pages like the swipe deck are never reloaded by another plan's change
+  after_update_commit :broadcast_live_update
+
   before_validation :set_default_name, on: :create
   before_validation :assign_join_code, on: :create
 
@@ -213,6 +220,25 @@ class Nomikai < ApplicationRecord
     if time_mode == "fixed" || start_time.present?
       errors.add(:start_time, "must match the meal period") unless time_slots.include?(start_time)
     end
+  end
+
+  # Cheap: each broadcast is a small signal, and every page re-renders itself for its own viewer.
+  # Guest changes (joins, finished swipes, RSVPs) only matter to the host, so pass guests: false.
+  def broadcast_live_update(guests: true)
+    Turbo::StreamsChannel.broadcast_refresh_to(self, :host)
+    return unless guests
+
+    Turbo::StreamsChannel.broadcast_refresh_to(self, :guests)
+    Turbo::StreamsChannel.broadcast_action_to(self, :notifications, action: :plan_update)
+  end
+
+  # Polling safety net (live-refresh controller, every 15 s) compares this with the value
+  # rendered in the page. The host's value also tracks the lobby: joined, finished, group size.
+  def live_signature(audience)
+    return decision_signature unless audience == :host
+
+    [decision_signature(include_time_votes: true), participants.count,
+     participants.where.not(completed_at: nil).count, group_size].join(":")
   end
 
   def current_participant_count

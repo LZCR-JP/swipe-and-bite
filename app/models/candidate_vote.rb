@@ -7,6 +7,9 @@ class CandidateVote < ApplicationRecord
 
   validate :participant_and_candidate_belong_to_same_nomikai
 
+  # Vote progress is shown to the host and to guests who already voted.
+  after_create_commit -> { candidate.nomikai.broadcast_live_update }
+
   private
 
   def participant_and_candidate_belong_to_same_nomikai

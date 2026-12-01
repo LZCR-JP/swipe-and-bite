@@ -8,7 +8,10 @@
 <% selected_approvals = selected_votes.values.count(&:approved?) %>
 <% selected_alternatives = selected_vote_count - selected_approvals %>
 <% votes_complete = voters.any? && selected_vote_count == voters.size %>
-<main class="host-lobby" <% if @nomikai.matches_ready? && (@nomikai.ongoing? || @nomikai.confirmed?) %>data-controller="decision-refresh" data-decision-refresh-url-value="<%= progress_nomikai_path(@nomikai) %>" data-decision-refresh-signature-value="<%= @nomikai.decision_signature(include_time_votes: true) %>"<% end %>>
+<% live = @nomikai.ongoing? || @nomikai.confirmed? %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve if live %>
+<main class="host-lobby" <%= tag.attributes(data: { controller: "live-refresh", live_refresh_url_value: progress_nomikai_path(@nomikai), live_refresh_signature_value: @nomikai.live_signature(:host) }) if live %>>
+  <%= turbo_stream_from @nomikai, :host, id: dom_id(@nomikai, :host_stream) if live %>
   <header class="host-lobby__top">
     <%= link_to nomikais_path, class: "host-lobby__icon", aria: { label: "Back to plans" } do %>
       <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
@@ -237,11 +240,10 @@
         <p>Joining is closed.</p>
       <% end %>
     </section>
-    <div data-controller="lobby-progress" data-lobby-progress-url-value="<%= progress_nomikai_path(@nomikai) %>" data-lobby-progress-signature-value="<%= [people.size, completed, total].join(':') %>">
-      <div data-lobby-progress-target="panel">
-        <%= render "crew_progress", nomikai: @nomikai, people: people %>
-      </div>
-      <p class="visually-hidden" role="status" data-lobby-progress-target="announcement"></p>
+    <div>
+      <%= render "crew_progress", nomikai: @nomikai, people: people %>
+      <%# Updated in place by live refreshes, so screen readers hear the new counts. %>
+      <p class="visually-hidden" role="status"><%= people.count { |person| !person.host? } + 1 %> of <%= total %> joined, host included, <%= completed %> of <%= total %> people finished swiping.</p>
     </div>
   <% end %>
 </main>
