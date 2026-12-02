@@ -166,7 +166,7 @@
       <% end %>
     <% end %>
   <% else %>
-    <div class="gathering-status"><span class="gathering-status__dot"></span> In progress</div>
+    <div class="gathering-status"><%= render "shared/status_badge", status: "collecting", label: "Collecting swipes" %></div>
     <section class="host-lobby__invite plan-invite" aria-labelledby="host-invite-heading">
       <div class="plan-invite__heading">
         <h2 id="host-invite-heading">Invite friends</h2>

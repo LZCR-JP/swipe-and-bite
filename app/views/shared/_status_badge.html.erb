@@ -3,7 +3,8 @@
 <%
   variants = {
     "confirmed" => { icon: "fa-circle-check", label: "Confirmed" },
-    "pending"   => { icon: "fa-clock",        label: "Pending" }
+    "pending"   => { icon: "fa-clock",        label: "Pending" },
+    "collecting" => { icon: "fa-utensils",    label: "In progress" }
   }
   key = variants.key?(status.to_s) ? status.to_s : "pending"
   variant = variants[key]

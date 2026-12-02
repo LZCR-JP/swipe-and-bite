@@ -108,6 +108,7 @@ class SwipesControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to participant_path(@participant.token)
     follow_redirect!
     assert_select "#participant-pick-title", text: "Swipes complete"
+    assert_select ".participant-pick-card--waiting .plan-wait-indicator", text: /In progress/
     assert_match "Vegan", response.body
 
     get participant_swipes_path(@participant.token)

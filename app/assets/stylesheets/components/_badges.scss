@@ -34,4 +34,11 @@
     @include status-badge-variant($neutral, $neutral-light);
   }
 
+  // Paprika tokens are CSS variables, so the Sass mixin (darken/rgba) cannot take them.
+  &--collecting {
+    color: var(--sb-paprika-ink, #a2351e);
+    background-color: var(--sb-paprika-tint, #fbece5);
+    border-color: var(--sb-paprika-line, #e9b8a8);
+  }
+
 }
