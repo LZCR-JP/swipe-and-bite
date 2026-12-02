@@ -17,7 +17,7 @@
       <%= link_to nomikais_path, class: "participant-focus-header__icon", aria: { label: "Back to plans" } do %>
         <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
       <% end %>
-      <span><%= @nomikai.confirmed? ? "Confirmed" : @selected_candidate.present? ? "Restaurant" : "Your plan" %></span>
+      <span><i class="fa-solid <%= @nomikai.meal_period == 'lunch' ? 'fa-sun' : 'fa-moon' %>" aria-hidden="true"></i> <%= @nomikai.meal_period.capitalize %></span>
       <%= link_to participant_path(@participant.token), class: "participant-focus-header__icon", aria: { label: "Refresh status" }, data: { turbo: false } do %>
         <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
       <% end %>
