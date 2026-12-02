@@ -20,15 +20,6 @@
   .participant-focus-heading p { color: #666; font-size: 14px; margin: 0; line-height: 1.4; }
   .participant-focus-heading > .status-badge { margin-bottom: 8px; }
   .participant-restaurant { border: 0; border-radius: 20px; overflow: hidden; background: #f5f5f5; }
-  .participant-restaurant__photo { margin: 0; }
-  .participant-restaurant__image { position: relative; aspect-ratio: 16 / 9; background: #f4f4f4; overflow: hidden; }
-  .participant-restaurant__image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-  .participant-restaurant__image img.is-loaded { opacity: 1; transition: opacity 180ms ease; }
-  .participant-restaurant__placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; color: #777; font-size: 12px; }
-  .participant-restaurant__placeholder i { font-size: 28px; color: #999; }
-  .participant-restaurant [hidden] { display: none !important; }
-  .participant-restaurant__photo figcaption { padding: 5px 14px 0; color: #666; font-size: 10px; overflow-wrap: anywhere; }
-  .participant-restaurant__photo figcaption a, .participant-restaurant__credit a { color: inherit; text-decoration: underline; }
   .participant-restaurant__body { padding: 16px; }
   .participant-restaurant h1, .participant-restaurant h2 { margin: 0 0 8px; font-size: 21px; font-weight: 750; line-height: 1.3; overflow-wrap: anywhere; }
   .participant-restaurant__price { margin: 0; font-weight: 700; font-size: 18px; line-height: 1.3; }
@@ -56,6 +47,17 @@
   .participant-decision progress::-moz-progress-bar { background: #171717; }
   .participant-focus-header__icon:focus-visible, .participant-restaurant__maps:focus-visible, .participant-vote-button:focus-visible { outline: 2px solid #555555; outline-offset: 3px; }
 }
+  .participant-restaurant__photo { margin: 0; }
+  .participant-restaurant__image { position: relative; aspect-ratio: 16 / 9; background: #f4f4f4; overflow: hidden; }
+  .participant-restaurant__image img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+  .participant-restaurant__image img.is-loaded { opacity: 1; transition: opacity 180ms ease; }
+  .participant-restaurant__placeholder { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; color: #777; font-size: 12px; }
+  .participant-restaurant__placeholder i { font-size: 28px; color: #999; }
+  .participant-restaurant [hidden] { display: none !important; }
+  .participant-restaurant__photo figcaption { padding: 5px 14px 0; color: #666; font-size: 10px; overflow-wrap: anywhere; }
+  .participant-restaurant__photo figcaption a, .participant-restaurant__credit a { color: inherit; text-decoration: underline; }
+  .host-lobby__selected .participant-restaurant__photo { margin: 0 0 14px; }
+  .host-lobby__selected .participant-restaurant__image { border-radius: 14px; }
 @media (max-width: 360px) {
   .participant-page--focused { padding-left: 12px; padding-right: 12px; }
   .participant-page--focused .participant-focus-heading h1 { font-size: 24px; }
