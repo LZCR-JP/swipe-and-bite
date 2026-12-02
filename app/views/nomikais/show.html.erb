@@ -77,7 +77,7 @@
               <h3><%= @nomikai.decision_state == "rejected" ? "Review the feedback" : (votes_complete ? "Everyone has voted" : "Waiting for votes") %></h3>
               <p><%= selected_vote_count %> of <%= voters.size %> participants voted</p>
             </div>
-            <strong><%= selected_approvals %> in</strong>
+            <strong><%= selected_approvals %> is going</strong>
           </div>
           <% if voters.any? %>
             <progress class="host-lobby__progress" value="<%= [selected_vote_count, voters.size].min %>" max="<%= voters.size %>" aria-label="Group feedback received"><%= (selected_vote_count.to_f / voters.size * 100).round %>%</progress>
