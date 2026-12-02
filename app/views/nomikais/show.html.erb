@@ -61,7 +61,7 @@
             <% unless @nomikai.confirmed? %><span class="host-lobby__selected-label"><%= @nomikai.decision_state == "voting" ? (votes_complete ? "READY TO CONFIRM" : "VOTING OPEN") : @nomikai.decision_state == "rejected" ? "ANOTHER OPTION REQUESTED" : "RESTAURANT OPTION" %></span><% end %>
             <h2 id="selected-restaurant-heading"><%= @selected_restaurant_name.presence || "Restaurant selected" %></h2>
           </div>
-          <% if @nomikai.confirmed? %><span class="host-lobby__selected-badge"><i class="fa-solid fa-check" aria-hidden="true"></i> Restaurant confirmed</span><% end %>
+          <% if @nomikai.confirmed? %><%= render "shared/status_badge", status: "confirmed", label: "Restaurant confirmed" %><% end %>
         </div>
         <p class="host-lobby__selected-cuisine"><span>Cuisine</span><strong><%= selected_venue.primary_type.presence || "Not listed" %></strong></p>
         <% if selected_venue.formatted_address.present? %>
@@ -109,13 +109,6 @@
       </section>
     <% end %>
     <% if @nomikai.confirmed? %>
-      <section class="host-lobby__action">
-        <h2>It's confirmed!</h2>
-        <% if @nomikai.schedule_label.present? %>
-          <p><strong><%= @nomikai.schedule_label %></strong></p>
-        <% end %>
-        <p>Everyone can see the final plan.</p>
-      </section>
     <% if @nomikai.voting_participants.where.not(attendance: nil).exists? %>
       <% rsvp = @nomikai.attendance_summary %>
       <div class="host-lobby__rsvp-count" role="group" aria-label="Plan RSVP summary">
