@@ -3,7 +3,7 @@
 <% turbo_refreshes_with method: :morph, scroll: :preserve %>
 <section class="ongoing-card" <%= tag.attributes(data: { controller: "live-refresh", live_refresh_url_value: progress_nomikai_path(gathering), live_refresh_signature_value: gathering.live_signature(:host) }) %>>
   <%= turbo_stream_from gathering, :host, id: dom_id(gathering, :host_stream) %>
-  <div class="gathering-status"><span class="gathering-status__dot"></span> In progress</div>
+  <div class="gathering-status"><%= render "shared/status_badge", status: "collecting" %></div>
   <h2><%= plan_title(gathering) %></h2>
   <p><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= gathering.area %> · <%= gathering.group_size %> people</p>
   <div class="ongoing-card__progress-label"><span><%= gathering.matches_ready? ? (gathering.decision_state == "voting" ? "Waiting for votes" : "Choosing a restaurant") : completed >= total ? "Ready to find matches" : "Waiting for responses" %></span><strong><%= completed %> / <%= total %></strong></div>

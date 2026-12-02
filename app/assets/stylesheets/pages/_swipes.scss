@@ -55,39 +55,86 @@
   i { margin-top: 2px; color: $brand-orange-hover; }
 }
 
+// Plate progress: the ring counts answered cards, the paprika food circle counts likes.
 .swipe-progress {
   margin: 0 0 16px;
+}
 
-  &__label {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 7px;
-    color: $text-secondary;
-    font-size: 13px;
-  }
+.swipe-progress--plate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin: 0 0 14px;
+}
 
-  &__label strong {
-    color: $text-primary;
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-  }
+.swipe-progress__plate {
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
 
-  &__bar {
-    display: block;
-    width: 100%;
-    height: 8px;
-    overflow: hidden;
-    border: 0;
-    border-radius: 999px;
-    appearance: none;
-    background: $border-light;
+.swipe-progress__dish {
+  fill: $background-white;
+  stroke: $border-light;
+  stroke-width: 1;
+}
 
-    &::-webkit-progress-bar { border-radius: 999px; background: $border-light; }
-    &::-webkit-progress-value { border-radius: 999px; background: $brand-orange; transition: width 220ms ease; }
-    &::-moz-progress-bar { border-radius: 999px; background: $brand-orange; }
-  }
+.swipe-progress__track {
+  fill: none;
+  stroke: var(--sb-paprika-line, #e9b8a8);
+  stroke-width: 3;
+}
+
+.swipe-progress__ring {
+  fill: none;
+  stroke: var(--sb-paprika, #c94627);
+  stroke-width: 3;
+  stroke-linecap: butt;
+}
+
+// A light tint, so the food never reads as a solid "record" dot inside the ring.
+.swipe-progress__food { fill: var(--sb-paprika-line, #e9b8a8); }
+
+.swipe-progress__check,
+.swipe-progress__check-halo {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.swipe-progress__check-halo {
+  stroke: $background-white;
+  stroke-width: 4;
+}
+
+.swipe-progress__check {
+  stroke: var(--sb-paprika-ink, #a2351e);
+  stroke-width: 2;
+}
+
+.swipe-progress__utensil {
+  display: block;
+  flex: none;
+  width: 10px;
+  height: 28px;
+  fill: $text-muted;
+}
+
+.swipe-progress__position {
+  flex: none;
+  margin-left: 4px;
+  color: var(--sb-paprika-ink, #a2351e);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.quick-entry--finish .swipe-progress--plate { justify-content: center; }
+
+// Very narrow phones: drop the decoration so the label never gets squeezed.
+@media (max-width: 339.98px) {
+  .swipe-progress__utensil { display: none; }
 }
 
 .swipe-card-stack {
@@ -283,7 +330,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .swipe-progress__bar::-webkit-progress-value,
   .swipe-action { transition: none; }
 }
 
@@ -662,32 +708,6 @@
   .swipe-page-header h1 { margin: 0; }
   .swipe-help-button { margin-top: 0; }
 
-  .swipe-progress--segments {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .swipe-progress__segments {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    gap: 4px;
-  }
-  .swipe-progress__segment {
-    flex: 1;
-    height: 6px;
-    border-radius: 999px;
-    background: #e5e5e5;
-    &.is-complete { background: var(--sb-paprika, #c94627); }
-    &.is-current { background: #f1b4a3; }
-  }
-  .swipe-progress__position {
-    flex: none;
-    color: var(--sb-paprika-ink, #a2351e);
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-  }
   .swipe-card-stack { margin-bottom: 14px; }
   .swipe-card {
     background: #211c1a;
@@ -697,8 +717,8 @@
     display: grid;
     place-items: center;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-    height: clamp(200px, calc(100vh - 410px), 540px);
-    height: clamp(200px, calc(100svh - 410px - env(safe-area-inset-bottom, 0px)), 540px);
+    height: clamp(200px, calc(100vh - 436px), 540px);
+    height: clamp(200px, calc(100svh - 436px - env(safe-area-inset-bottom, 0px)), 540px);
     overflow: hidden;
     background: #211c1a;
   }
@@ -746,7 +766,7 @@
 
 @media (max-height: 680px) {
   .swipe-experience--cinema {
-    .swipe-card__stage { height: clamp(160px, calc(100svh - 370px), 320px); }
+    .swipe-card__stage { height: clamp(160px, calc(100svh - 410px), 320px); }
     .swipe-card__content { min-height: 0; padding: 11px 14px 13px; }
     .swipe-buttons { grid-template-columns: repeat(2, 60px); }
     .swipe-action { height: 60px; min-height: 60px; }

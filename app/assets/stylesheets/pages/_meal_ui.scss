@@ -247,7 +247,6 @@ body:has(.meeting-create, .host-lobby, .gathering-hub) { background: $background
   &__hint { color: #707070; font-size: 14px; margin: 18px 0; }
 }
 .gathering-status { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; color: #555555; margin: 14px 0; }
-.gathering-status__dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #171717; box-shadow: 0 0 0 4px #17171722; }
 .ongoing-card {
   padding: 20px;
   border: 1px solid $border-light;

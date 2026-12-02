@@ -68,6 +68,10 @@ class NomikaisControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?] button.host-lobby__swipe", start_host_swipes_nomikai_path(@gathering), count: 1
     assert_select "input[name=emails]", count: 0
     assert_no_match "aiko@example.com", response.body
+    assert_select ".gathering-status .status-badge--collecting", text: /Collecting swipes/
+
+    get nomikais_path
+    assert_select ".ongoing-card .status-badge--collecting", text: /In progress/
   end
 
   test "host can share the invite and the participant panel reflects new responses" do
