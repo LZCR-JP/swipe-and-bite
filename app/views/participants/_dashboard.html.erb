@@ -28,10 +28,9 @@
     <% end %>
 
     <% if @selected_candidate.present? %>
+      <% unless @nomikai.confirmed? %>
       <div class="participant-focus-heading" aria-live="polite">
-        <% if @nomikai.confirmed? %>
-          <%= render "shared/status_badge", status: "confirmed", label: "Restaurant confirmed" %>
-        <% elsif voted %>
+        <% if voted %>
           <h1>Vote submitted</h1>
           <p><%= @nomikai.all_votes_received? ? "Waiting for host confirmation" : "Waiting for the remaining votes" %></p>
         <% else %>
@@ -39,12 +38,16 @@
           <p><span class="sb-emoji" aria-hidden="true">👀</span> Take a look and cast your vote.</p>
         <% end %>
       </div>
+      <% end %>
 
       <section class="participant-restaurant" aria-labelledby="participant-pick-title">
         <%= render "restaurant_photo", details: details, restaurant_name: restaurant_name %>
         <div class="participant-restaurant__body">
           <%# Once confirmed, the restaurant name is the page's main heading. %>
-          <%= content_tag (@nomikai.confirmed? ? :h1 : :h2), restaurant_name, id: "participant-pick-title" %>
+          <div class="participant-restaurant__title-row">
+            <%= content_tag (@nomikai.confirmed? ? :h1 : :h2), restaurant_name, id: "participant-pick-title" %>
+            <%= render "shared/status_badge", status: "confirmed", label: "Restaurant confirmed" if @nomikai.confirmed? %>
+          </div>
           <p class="participant-restaurant__price"><%= price_label || "Price unavailable" %><% if price_label %> <span>/ person · estimate</span><% end %></p>
           <% if address.present? %>
             <p class="participant-restaurant__address"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span><%= address %></span></p>

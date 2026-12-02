@@ -79,14 +79,20 @@
           <div class="host-lobby__section-head">
             <div>
               <h3><%= @nomikai.decision_state == "rejected" ? "Review the feedback" : (votes_complete ? "Everyone has voted" : "Waiting for votes") %></h3>
-              <p><%= selected_vote_count %> of <%= voters.size %> participants voted</p>
+              <p><%= selected_vote_count %> of <%= voters.size %> guests voted</p>
             </div>
-            <strong><%= selected_approvals %> is going</strong>
+            <strong><%= selected_approvals + 1 %> is going</strong>
           </div>
           <% if voters.any? %>
             <progress class="host-lobby__progress" value="<%= [selected_vote_count, voters.size].min %>" max="<%= voters.size %>" aria-label="Group feedback received"><%= (selected_vote_count.to_f / voters.size * 100).round %>%</progress>
             <p class="host-lobby__vote-summary"><%= selected_alternatives %> asked for another option</p>
             <div class="host-lobby__people">
+              <% host_person = people.find(&:host?) %>
+              <div class="host-lobby__person">
+                <%= participant_badge(@nomikai, host_person) if host_person %>
+                <strong><%= (host_person&.nickname.presence || current_user.name).to_s.capitalize %></strong>
+                <span class="host-lobby__vote-status host-lobby__vote-status--approved">I'm in · Host</span>
+              </div>
               <% voters.each do |participant| %>
                 <% vote = selected_votes[participant.id] %>
                 <div class="host-lobby__person">
