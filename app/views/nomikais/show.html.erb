@@ -77,7 +77,7 @@
               <h3><%= @nomikai.decision_state == "rejected" ? "Review the feedback" : (votes_complete ? "Everyone has voted" : "Waiting for votes") %></h3>
               <p><%= selected_vote_count %> of <%= voters.size %> participants voted</p>
             </div>
-            <strong><%= selected_approvals %> Liked</strong>
+            <strong><%= selected_approvals %> in</strong>
           </div>
           <% if voters.any? %>
             <progress class="host-lobby__progress" value="<%= [selected_vote_count, voters.size].min %>" max="<%= voters.size %>" aria-label="Group feedback received"><%= (selected_vote_count.to_f / voters.size * 100).round %>%</progress>
@@ -89,7 +89,7 @@
                   <%= participant_badge(@nomikai, participant) %>
                   <strong><%= participant.nickname.capitalize %></strong>
                   <% if vote %>
-                    <span class="host-lobby__vote-status <%= vote.approved? ? "host-lobby__vote-status--approved" : "host-lobby__vote-status--alternative" %>"><%= vote.approved? ? "Approved!" : "Wants another option" %></span>
+                    <span class="host-lobby__vote-status <%= vote.approved? ? "host-lobby__vote-status--approved" : "host-lobby__vote-status--alternative" %>"><%= vote.approved? ? "I'm in" : "Wants another option" %></span>
                   <% else %>
                     <span class="host-lobby__pending">Waiting</span>
                   <% end %>

@@ -75,7 +75,8 @@
 .host-lobby .plan-actions__swipe:not(:disabled),
 .recommendation-select-button:not(:disabled),
 .restaurant-decision__option--primary:not(:disabled),
-.swipe-action--like:not(:disabled) {
+.swipe-action--like:not(:disabled),
+.participant-vote-button--approve:not(:disabled) {
   background: var(--sb-paprika);
   border-color: var(--sb-paprika);
   color: #fff;
@@ -88,7 +89,8 @@
 .host-lobby .plan-actions__swipe:not(:disabled):hover,
 .recommendation-select-button:not(:disabled):hover,
 .restaurant-decision__option--primary:not(:disabled):hover,
-.swipe-action--like:not(:disabled):hover {
+.swipe-action--like:not(:disabled):hover,
+.participant-vote-button--approve:not(:disabled):hover {
   background: var(--sb-paprika-hover);
   border-color: var(--sb-paprika-hover);
   color: #fff;
