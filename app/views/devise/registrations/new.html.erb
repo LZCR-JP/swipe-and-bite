@@ -1,49 +1,99 @@
-<main class="auth-page">
-  <section class="auth-card">
-    <header class="auth-card__header">
-      <span class="auth-eyebrow">SWIPE &amp; BITE</span>
-      <h1>Create your account</h1>
-      <p>Plan a meal together and keep your group’s restaurant choices in one place.</p>
+<main class="sb-screen sb-auth">
+  <div class="sb-blob sb-blob--peach" aria-hidden="true"></div>
+  <div class="sb-blob sb-blob--yellow" aria-hidden="true"></div>
+
+  <div class="sb-wrap">
+    <div class="sb-stack sb-rise" style="--d: 0ms" aria-hidden="true">
+      <span class="sb-stack__btn sb-stack__btn--nope">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </span>
+      <div class="sb-stack__cards">
+        <div class="sb-food-card sb-food-card--back"><span>🍜</span></div>
+        <div class="sb-food-card sb-food-card--mid"><span>🍕</span></div>
+        <div class="sb-food-card sb-food-card--front">
+          <span>🍣</span>
+          <small>Sushi · ¥¥</small>
+        </div>
+      </div>
+      <span class="sb-stack__btn sb-stack__btn--like">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.3 3.3 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.7 0 5.9 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>
+      </span>
+    </div>
+
+    <header class="sb-head">
+      <p class="sb-eyebrow sb-rise" style="--d: 80ms">SWIPE &amp; BITE</p>
+      <h1 class="sb-title sb-rise" style="--d: 140ms">Create an account <span class="sb-wave" aria-hidden="true">👋</span></h1>
+      <p class="sb-sub sb-rise" style="--d: 200ms">Plan a meal together with your friends.</p>
     </header>
 
 <%= simple_form_for(resource, as: resource_name,
-             url: registration_path(resource_name)) do |f| %>
+    url: registration_path(resource_name),
+    html: { class: "sb-card sb-form sb-rise", style: "--d: 280ms" }) do |f| %>
 
   <%= render "devise/shared/error_messages", resource: resource %>
 
-  <div class="field">
-    <%= f.label :name %><br />
-    <%= f.text_field :name, autofocus: true, required: true %>
+  <div class="sb-field">
+    <%= f.label :name, "Your name", class: "sb-label" %>
+    <div class="sb-input">
+      <svg class="sb-input__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <circle cx="12" cy="7" r="4"/>
+        <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+      </svg>
+      <%= f.text_field :name, autofocus: true,
+          required: true, autocomplete: "name",
+          placeholder: "Your name" %>
+    </div>
   </div>
 
-  <div class="field">
-    <%= f.label :email %><br />
-    <%= f.email_field :email, autocomplete: "email" %>
-  </div>
+      <div class="sb-field">
+        <%= f.label :email, "Email", class: "sb-label" %>
+        <div class="sb-input">
+          <svg class="sb-input__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
+          <%= f.email_field :email, autocomplete: "email", placeholder: "you@example.com" %>
+        </div>
+      </div>
 
-  <div class="field">
-    <%= f.label :password %><br />
+      <div class="sb-field" data-controller="password-toggle">
+        <%= f.label :password, "Password", class: "sb-label" %>
+        <div class="sb-input">
+          <svg class="sb-input__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+          <%= f.password_field :password, autocomplete: "new-password", placeholder: "••••••••",
+                               data: { password_toggle_target: "input" } %>
+          <button type="button" class="sb-input__toggle" aria-label="Show password" aria-pressed="false"
+                  data-password-toggle-target="button" data-action="password-toggle#toggle">Show</button>
+        </div>
+      </div>
 
-    <% if @minimum_password_length %>
-      <em>(<%= @minimum_password_length %> characters minimum)</em>
-    <% end %>
-
-    <br />
-    <%= f.password_field :password, autocomplete: "new-password" %>
-  </div>
-
-  <div class="field">
-    <%= f.label :password_confirmation %><br />
-    <%= f.password_field :password_confirmation,
-                         autocomplete: "new-password" %>
-  </div>
-
-  <div class="actions">
-    <%= f.submit "Sign up" %>
-  </div>
-
+<% if @minimum_password_length %>
+  <p class="sb-sub">
+    <%= @minimum_password_length %> characters minimum
+  </p>
 <% end %>
 
-<%= render "devise/shared/links" %>
-  </section>
+      <div class="sb-field" data-controller="password-toggle">
+        <%= f.label :password_confirmation, "Confirm password", class: "sb-label" %>
+        <div class="sb-input">
+          <svg class="sb-input__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+          <%= f.password_field :password_confirmation, autocomplete: "new-password", placeholder: "••••••••",
+                               data: { password_toggle_target: "input" } %>
+          <button type="button" class="sb-input__toggle" aria-label="Show password" aria-pressed="false"
+                  data-password-toggle-target="button" data-action="password-toggle#toggle">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="sb-btn sb-btn--primary">
+        <span>Create an account</span>
+        <span class="sb-btn__arrow" aria-hidden="true">→</span>
+      </button>
+    <% end %>
+
+    <div class="sb-divider sb-rise" style="--d: 360ms">
+      <span>Already have an account?</span>
+    </div>
+
+    <div class="sb-rise" style="--d: 420ms">
+      <%= link_to "Log in", new_session_path(resource_name),
+          class: "sb-btn sb-btn--ghost" %>
+    </div>
+  </div>
 </main>

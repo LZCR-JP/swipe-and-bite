@@ -62,15 +62,13 @@
   <% else %>
     <section class="quick-entry quick-entry--finish">
       <%= render "swipes/progress", completed: @completed_count, liked: liked_count, total: @total_cards %>
-      <p class="quick-entry__sub">Swipes done. One last step</p>
       <%= form_with url: finish_participant_swipes_path(@participant.token), method: :post, scope: :participant do |f| %>
         <% if @nomikai.time_mode == "vote" && !@participant.host? %>
           <%= render "participants/time_vote", plan: @nomikai, participant: @participant %>
         <% end %>
 
         <section class="finish-dietary" aria-labelledby="finish-dietary-title">
-          <h2 id="finish-dietary-title">Dietary restrictions <span class="sb-emoji" aria-hidden="true">🥗</span></h2>
-          <p class="finish-hint">Optional · Select any that apply.</p>
+          <h2 id="finish-dietary-title">Dietary restrictions <span class="sb-emoji" aria-hidden="true">🥗</span> <small class="finish-dietary__optional">Optional</small></h2>
           <% common = ["Vegetarian", "Vegan", "Halal", "Gluten-free", "Dairy-free", "Shellfish allergy", "Peanut allergy"] %>
           <fieldset class="quick-entry__choices finish-dietary__choices">
             <legend class="visually-hidden">Common dietary restrictions</legend>
@@ -108,10 +106,9 @@
             <% end %>
           </details>
           <div class="quick-entry__field finish-dietary__note">
-            <%= f.label :other_restrictions, "Anything else? (Optional)" %>
+            <%= f.label :other_restrictions, "Anything else?" %>
             <%= f.text_area :other_restrictions, rows: 2, maxlength: 300, class: "form-control", value: @participant.restrictions.find { |item| item.start_with?("Other: ") }&.delete_prefix("Other: "), placeholder: "e.g. No raw fish" %>
           </div>
-          <p class="finish-hint">For allergies, confirm directly with the restaurant before eating.</p>
         </section>
         <%= f.submit "Finish", class: "quick-entry__primary" %>
       <% end %>
