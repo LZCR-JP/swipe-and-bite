@@ -14,9 +14,9 @@
     <div><h2 id="crew-heading">Who's in</h2><p><%= joined %> of <%= total %> joined · host included</p></div>
   </div>
   <div class="plan-crew__avatars" aria-label="<%= joined %> of <%= total %> joined, host included, <%= guest_completed %> guests finished swiping">
-    <span class="plan-crew__avatar is-host <%= 'is-ready' if host&.completed_at.present? %>" title="<%= nomikai.host_name %> (Host)"><%= nomikai.host_name.to_s.first.to_s.upcase %><small>Host</small><% if host&.completed_at.present? %><i class="fa-solid fa-check" aria-hidden="true"></i><% end %></span>
+    <span class="plan-crew__avatar is-host <%= 'is-ready' if host&.completed_at.present? %>" title="<%= nomikai.host_name %> (Host)"><%= participant_badge(nomikai, host: true, fill: true) %><small>Host</small><% if host&.completed_at.present? %><i class="fa-solid fa-check" aria-hidden="true"></i><% end %></span>
     <% visible_people.each do |person| %>
-      <span class="plan-crew__avatar <%= 'is-ready' if person.completed_at.present? %>" title="<%= person.nickname %>"><%= person.nickname.to_s.first.to_s.upcase %><% if person.completed_at.present? %><i class="fa-solid fa-check" aria-hidden="true"></i><% end %></span>
+      <span class="plan-crew__avatar <%= 'is-ready' if person.completed_at.present? %>" title="<%= person.nickname %>"><%= participant_badge(nomikai, person, fill: true) %><% if person.completed_at.present? %><i class="fa-solid fa-check" aria-hidden="true"></i><% end %></span>
     <% end %>
     <% placeholders.times do %><span class="plan-crew__avatar is-empty" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></span><% end %>
     <% if remaining_slots.positive? %><span class="plan-crew__avatar is-extra">+<%= remaining_slots %></span><% end %>
@@ -34,14 +34,14 @@
       <summary><span class="plan-crew__when-closed">View participants</span><span class="plan-crew__when-open">Hide participants</span> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
       <div class="host-lobby__people">
         <div class="host-lobby__person">
-          <span class="host-lobby__avatar" aria-hidden="true"><%= nomikai.host_name.to_s.first.to_s.upcase %></span>
+          <%= participant_badge(nomikai, host: true) %>
           <strong><%= nomikai.host_name %></strong>
           <span class="host-lobby__pending">Host</span>
           <% if host&.completed_at.present? %><span class="host-lobby__finished"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Finished</span><% end %>
         </div>
         <% guests.each do |person| %>
           <div class="host-lobby__person">
-            <span class="host-lobby__avatar" aria-hidden="true"><%= person.nickname.to_s.first.to_s.upcase %></span>
+            <%= participant_badge(nomikai, person) %>
             <strong><%= person.nickname %></strong>
             <% if person.completed_at.present? %><span class="host-lobby__finished"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Finished</span>
             <% else %><span class="host-lobby__pending">Swiping</span><% end %>
