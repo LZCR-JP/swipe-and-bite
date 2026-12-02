@@ -17,11 +17,23 @@
 .host-lobby h1,
 .gathering-hub__header h1,
 .participant-page--focused .participant-focus-heading h1,
-.quick-join .join-header h1 {
-  font-weight: 800;
+.quick-join .join-header h1,
+.quick-entry h1,
+.confirmation-celebration h2 {
+  font-family: $headers-font;
+  font-weight: 900;
   letter-spacing: -.045em;
   line-height: 1.12;
 }
+// Override earlier page-specific heading inheritance without changing controls.
+.meeting-create h2,
+.host-lobby h2,
+.recommendations-screen h2,
+.participant-page--focused h2,
+.quick-entry h2 {
+  font-family: $headers-font;
+}
+
 .swipe-card h2,
 .participant-page--focused .participant-restaurant h2 {
   font-weight: 650;

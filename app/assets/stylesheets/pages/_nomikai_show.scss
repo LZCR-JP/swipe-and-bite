@@ -511,10 +511,9 @@ body:has(.recommendations-screen) { background: #fff; }
 @media (min-width: 600px) { .recommendations-screen { padding: 24px 20px 40px; } }
 
 // Recommendations: editorial photography, compact verified details, warm accents.
-.recommendations-header .recommendations-header__eyebrow {
-  color: #a2351e; font-size: 11px; font-weight: 750; letter-spacing: .12em; margin-bottom: 9px;
-}
-.recommendations-header h1 { font-size: clamp(28px, 7vw, 36px); line-height: 1.08; }
+.recommendations-header { margin-bottom: 16px; }
+.recommendations-header h1 { margin: 0; font-size: clamp(28px, 7vw, 36px); line-height: 1.08; }
+.recommendations-header h1 span { color: #c94627; }
 .recommendation-list { gap: 24px; }
 .recommendation-card { border: 1px solid #e8e2df; border-radius: 24px; background: #fff; box-shadow: 0 5px 20px rgba(38, 24, 18, .06); }
 .recommendation-card--featured { border-color: #dca18e; }
