@@ -47,28 +47,15 @@ class Nomikai < ApplicationRecord
       selected.candidate_votes.where(participant_id: eligible.select(:id)).count == eligible.count
   end
 
-  def attendance_summary
-    guests = voting_participants
-    attending = guests.where(attendance: "attending").count
-    declined = guests.where(attendance: "declined").count
-    pending = guests.where(attendance: "pending").count
-    # The host always attends, so they count as one confirmed person.
-    { attending: attending + 1, declined: declined, pending: pending, total: guests.count + 1 }
-  end
-
   def confirm_restaurant!
-    transaction do
-      update!(decision_state: "confirmed", confirmed_at: Time.current, status: "closed")
-      voting_participants.update_all(attendance: "pending")
-    end
+    update!(decision_state: "confirmed", confirmed_at: Time.current, status: "closed")
   end
 
   def decision_signature(include_time_votes: false)
     selected = candidates.find_by(selected: true)
     votes = selected ? selected.candidate_votes.where(participant_id: voting_participants.select(:id)) : CandidateVote.none
-    rsvps = voting_participants.where(attendance: %w[attending declined])
     signature = [status, decision_state, decision_round, matches_found_at&.to_i, selected&.id, votes.count,
-     votes.where(approved: true).count, rsvps.where(attendance: "attending").count, rsvps.where(attendance: "declined").count].join(":")
+     votes.where(approved: true).count].join(":")
     schedule = schedule_signature(include_time_votes: include_time_votes)
     schedule ? "#{signature}:#{schedule}" : signature
   end
@@ -223,7 +210,7 @@ class Nomikai < ApplicationRecord
   end
 
   # Cheap: each broadcast is a small signal, and every page re-renders itself for its own viewer.
-  # Guest changes (joins, finished swipes, RSVPs) only matter to the host, so pass guests: false.
+  # Guest changes (joins, finished swipes) only matter to the host, so pass guests: false.
   def broadcast_live_update(guests: true)
     Turbo::StreamsChannel.broadcast_refresh_to(self, :host)
     return unless guests

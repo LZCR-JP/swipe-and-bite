@@ -1,11 +1,9 @@
-<%# Usage: render "shared/status_badge", status: participant.attendance %>
+<%# Usage: render "shared/status_badge", status: "confirmed" %>
 <%# Optional: label: "Custom text" to override the default label. %>
 <%
   variants = {
     "confirmed" => { icon: "fa-circle-check", label: "Confirmed" },
-    "attending" => { icon: "fa-check",        label: "Attending" },
-    "pending"   => { icon: "fa-clock",        label: "Pending" },
-    "declined"  => { icon: "fa-xmark",        label: "Can't attend" }
+    "pending"   => { icon: "fa-clock",        label: "Pending" }
   }
   key = variants.key?(status.to_s) ? status.to_s : "pending"
   variant = variants[key]

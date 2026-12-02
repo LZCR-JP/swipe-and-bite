@@ -105,22 +105,41 @@ class NomikaisControllerTest < ActionDispatch::IntegrationTest
     assert_select '.plan-crew__avatar.is-empty', count: 3
   end
 
-  test "confirmed page lists guests who can't attend" do
-    venue = Venue.create!(google_place_id: "test-declined-venue", name: "Test Izakaya", primary_type: "Izakaya")
+  test "confirmed page lists all joined guests and the host once without RSVP" do
+    venue = Venue.create!(google_place_id: "test-crew-venue", name: "Test Izakaya", primary_type: "Izakaya")
     @gathering.candidates.create!(venue: venue, selected: true)
     @gathering.update!(matches_found_at: Time.current)
+    @gathering.participants.create!(user: @host, nickname: @host.name, completed_at: Time.current)
     haruto = @gathering.participants.create!(nickname: "Haruto", completed_at: Time.current)
-    yui = @gathering.participants.create!(nickname: "Yui", completed_at: Time.current)
+    @gathering.participants.create!(nickname: "Yui")
+    # Old RSVP data must not filter the new list or be erased on confirmation.
+    haruto.update!(attendance: "declined", attendance_responded_at: Time.current)
     @gathering.confirm_restaurant!
-    haruto.update!(attendance: "attending", attendance_responded_at: Time.current)
-    yui.update!(attendance: "declined", attendance_responded_at: Time.current)
 
     get nomikai_path(@gathering)
     assert_response :success
-    assert_select "h2#declined-heading", text: "Can't attend (1)"
-    assert_select "section[aria-labelledby=declined-heading] details .host-lobby__person strong", text: "Yui"
-    assert_select "section[aria-labelledby=attending-heading] .host-lobby__person strong", text: "Yui", count: 0
-    assert_select ".host-lobby__rsvp-count", text: /can't attend/, count: 0
+    assert_select "h2#crew-heading", text: "Your crew (3)"
+    assert_select "section[aria-labelledby=crew-heading] .host-lobby__person", count: 3
+    assert_select "section[aria-labelledby=crew-heading] .host-lobby__person strong", text: @host.name, count: 1
+    assert_select "section[aria-labelledby=crew-heading] .host-lobby__person strong", text: "Haruto", count: 1
+    assert_select "section[aria-labelledby=crew-heading] .host-lobby__person strong", text: "Yui", count: 1
+    assert_select ".host-lobby__rsvp-count, #declined-heading", count: 0
+    assert_equal "declined", haruto.reload.attendance
+  end
+
+  test "long confirmed crew list keeps extra guests behind show all" do
+    @gathering.update!(group_size: 8, matches_found_at: Time.current)
+    venue = Venue.create!(google_place_id: "long-crew-venue", name: "Test Izakaya", primary_type: "Izakaya")
+    @gathering.candidates.create!(venue: venue, selected: true)
+    7.times { |i| @gathering.participants.create!(nickname: "Guest #{i + 1}") }
+    @gathering.confirm_restaurant!
+
+    get nomikai_path(@gathering)
+    assert_response :success
+    assert_select "h2#crew-heading", text: "Your crew (8)"
+    assert_select "section[aria-labelledby=crew-heading] > .host-lobby__people .host-lobby__person", count: 5
+    assert_select "section[aria-labelledby=crew-heading] details .host-lobby__person", count: 3
+    assert_select "section[aria-labelledby=crew-heading] summary .plan-crew__when-closed", text: "Show all 8"
   end
 
 end

@@ -45,13 +45,10 @@ namespace :demo do
       gathering.candidates.includes(:candidate_votes).each do |candidate|
         candidate.candidate_votes.delete_all
       end
-      gathering.participants.update_all(attendance: nil, attendance_responded_at: nil)
 
       guest = gathering.participants.find_or_initialize_by(nickname: "Demo Guest", user_id: nil)
       guest.assign_attributes(
         completed_at: Time.current,
-        attendance: nil,
-        attendance_responded_at: nil,
         restrictions: [],
         non_drinker: false
       )
@@ -81,7 +78,7 @@ namespace :demo do
     end
 
     puts "Seeded demo plan: #{Rails.application.routes.url_helpers.nomikai_path(gathering)}"
-    puts "Confirm the selected demo restaurant, then open this guest link in a private window to submit an RSVP:"
+    puts "Confirm the selected demo restaurant, then open this guest link in a private window to view the confirmed restaurant:"
     puts Rails.application.routes.url_helpers.participant_path(guest.token)
   end
 end

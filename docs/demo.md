@@ -15,10 +15,10 @@ The `demo:seed` task creates or resets a local plan with restaurant candidates a
 
 3. Open the printed host plan path while signed in. The selected demo restaurant and alternative options are ready to review.
 
-## Show confirmation and RSVP
+## Show confirmation
 
 1. On the host plan page, confirm the selected demo restaurant.
 2. Copy the guest path printed by the task and open it in a private browser window, or sign out before opening it.
-3. Submit an RSVP as the guest.
+3. Check the confirmed restaurant as the guest and the crew list as the host. No further response is required.
 
-The task can be run again to reset the demo plan to its starting state, clear demo votes and RSVP responses, and reuse the same plan, guest, and venues.
+The task can be run again to reset the demo plan to its starting state, clear demo votes, and reuse the same plan, guest, and venues.

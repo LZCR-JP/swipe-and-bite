@@ -26,8 +26,7 @@
     font-size: 0.9em;
   }
 
-  &--confirmed,
-  &--attending {
+  &--confirmed {
     @include status-badge-variant($success, $success-light);
   }
 
@@ -35,7 +34,4 @@
     @include status-badge-variant($neutral, $neutral-light);
   }
 
-  &--declined {
-    @include status-badge-variant($danger, $danger-light);
-  }
 }
