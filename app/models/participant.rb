@@ -10,10 +10,6 @@ class Participant < ApplicationRecord
     "Allergies" => ["Seafood allergy", "Fish allergy", "Shellfish allergy", "Crab allergy", "Shrimp allergy", "Nut allergy", "Peanut allergy", "Tree nut allergy", "Egg allergy", "Milk allergy", "Wheat allergy", "Soy allergy", "Sesame allergy", "Buckwheat allergy"]
   }.freeze
   DIETARY_RESTRICTIONS = DIETARY_GROUPS.values.flatten.freeze
-  ATTENDANCE_STATES = %w[pending attending declined].freeze
-  validates :attendance, inclusion: { in: ATTENDANCE_STATES }, allow_nil: true
-  scope :attending, -> { where(attendance: "attending") }
-  scope :declined, -> { where(attendance: "declined") }
   has_many :swipes, dependent: :destroy
   has_many :candidate_votes, dependent: :destroy
 
@@ -24,7 +20,7 @@ class Participant < ApplicationRecord
   validates :non_drinker, inclusion: { in: [true, false] }
 
   after_create :accept_invitation, if: :invitation
-  # Joining, finishing swipes and RSVPs change what the host sees, not what other guests see.
+  # Joining and finishing swipes change what the host sees, not what other guests see.
   # Skipped when the whole plan is being deleted.
   after_commit -> { nomikai.broadcast_live_update(guests: false) unless nomikai.nil? || nomikai.destroyed? }
 

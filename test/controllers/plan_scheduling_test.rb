@@ -111,7 +111,7 @@ class PlanSchedulingTest < ActionDispatch::IntegrationTest
     patch select_candidate_nomikai_path(plan, candidate_id: candidate.id), params: { decision: "confirm" }
     assert plan.reload.confirmed?
     assert_equal "19:00", plan.start_time
-    assert_equal "pending", guest.reload.attendance
+    assert_nil guest.reload.attendance
     sign_out @host
     get participant_path(guest.token)
     assert_response :success

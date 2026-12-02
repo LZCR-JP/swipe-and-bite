@@ -62,7 +62,10 @@ class RestaurantDecisionsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Test Restaurant", response.body
     assert_select "form[action=?]", participant_candidate_votes_path(@guest.token), count: 0
-    assert_select "form[action=?]", rsvp_participant_path(@guest.token), count: 2
+    assert_select ".participant-vote-actions", count: 0
+    assert_select 'section[aria-label="Your RSVP"]', count: 0
+    assert_nil @guest.reload.attendance
+    assert_nil @second_guest.reload.attendance
     assert_select ".participant-event-card", count: 0
     assert_select ".participant-welcome", count: 0
     assert_select ".participant-restaurant__photo", count: 1

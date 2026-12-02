@@ -1,5 +1,5 @@
 namespace :dev do
-  desc "Create a confirmed 20-person plan to preview the long Attending list (development only)"
+  desc "Create a confirmed 20-person plan to preview the long crew list (development only)"
   task big_nomikai: :environment do
     abort "dev:big_nomikai can only run in development." unless Rails.env.development?
 
@@ -44,14 +44,10 @@ namespace :dev do
       gathering.decision_round += 1
       gathering.confirm_restaurant!
 
-      # Same update ParticipantsController#rsvp makes when a guest answers "attending".
-      gathering.voting_participants.find_each do |participant|
-        participant.update!(attendance: "attending", attendance_responded_at: Time.current)
-      end
     end
 
     url_options = Rails.application.config.action_mailer.default_url_options || { host: "localhost", port: 3000 }
-    puts "Created confirmed plan with #{gathering.attendance_summary[:attending]} attendees:"
+    puts "Created confirmed plan with #{gathering.current_participant_count} crew members:"
     puts Rails.application.routes.url_helpers.nomikai_url(gathering, **url_options)
   end
 end

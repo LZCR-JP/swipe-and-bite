@@ -63,28 +63,6 @@
         </div>
       </section>
 
-      <% if @nomikai.confirmed? && @participant.attendance.present? %>
-        <section class="participant-decision" aria-label="Your RSVP">
-          <% if @participant.attendance == "pending" %>
-            <h2>Will you be there?</h2>
-            <p><%= render "shared/status_badge", status: "pending", label: "RSVP needed" %></p>
-            <div class="participant-vote-actions">
-              <%= button_to "Attending", rsvp_participant_path(@participant.token), method: :patch, params: { attendance: "attending" }, class: "participant-vote-button participant-vote-button--approve" %>
-              <%= button_to "Can't attend", rsvp_participant_path(@participant.token), method: :patch, params: { attendance: "declined" }, class: "participant-vote-button participant-vote-button--alternative" %>
-            </div>
-          <% else %>
-            <% going = @participant.attendance == "attending" %>
-            <div class="participant-decision__saved" role="status">
-              <span>Your RSVP:</span>
-              <%= render "shared/status_badge", status: @participant.attendance %>
-            </div>
-            <%= button_to (going ? "Can't make it anymore" : "I can make it"), rsvp_participant_path(@participant.token), method: :patch,
-                params: { attendance: (going ? "declined" : "attending") },
-                class: "participant-vote-button participant-vote-button--alternative mt-2" %>
-          <% end %>
-        </section>
-      <% end %>
-
       <% if voting %>
         <section class="participant-decision" aria-label="Your vote">
           <% if voted %>
