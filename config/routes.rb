@@ -36,6 +36,8 @@ Rails.application.routes.draw do
   # Colleague side (no account, identified by tokens or a join code)
   get "join", to: "join_codes#new", as: :join_code
   post "join", to: "join_codes#create", as: nil
+  # Must stay above "join/:share_token", or "preview" would be read as a share token.
+  get "join/preview", to: "join_codes#preview", as: :join_code_preview, defaults: { format: :json }
 
   get "join/code/:code", to: "participants#new", as: :join_with_code
   post "join/code/:code", to: "participants#create"
