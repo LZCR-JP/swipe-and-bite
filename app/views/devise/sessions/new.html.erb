@@ -1,28 +1,84 @@
-<main class="auth-page">
-  <section class="auth-card">
-    <header class="auth-card__header">
-      <span class="auth-eyebrow">SWIPE &amp; BITE</span>
-      <h1>Welcome back</h1>
-      <p>Log in to manage your gatherings and help your group choose a place.</p>
+<main class="sb-screen sb-auth">
+  <div class="sb-blob sb-blob--peach" aria-hidden="true"></div>
+  <div class="sb-blob sb-blob--yellow" aria-hidden="true"></div>
+
+  <div class="sb-wrap">
+    <div class="sb-stack sb-rise" style="--d: 0ms" aria-hidden="true">
+      <span class="sb-stack__btn sb-stack__btn--nope">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </span>
+      <div class="sb-stack__cards">
+        <div class="sb-food-card sb-food-card--back"><span>🍜</span></div>
+        <div class="sb-food-card sb-food-card--mid"><span>🍕</span></div>
+        <div class="sb-food-card sb-food-card--front">
+          <span>🍣</span>
+          <small>Sushi · ¥¥</small>
+        </div>
+      </div>
+      <span class="sb-stack__btn sb-stack__btn--like">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 21s-7.5-4.6-9.5-9.3C1.1 8.3 3.3 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.7 0 5.9 3.8 4.5 7.2C19.5 16.4 12 21 12 21z"/></svg>
+      </span>
+    </div>
+
+    <header class="sb-head">
+      <p class="sb-eyebrow sb-rise" style="--d: 80ms">SWIPE &amp; BITE</p>
+      <h1 class="sb-title sb-rise" style="--d: 140ms">Welcome back <span class="sb-wave" aria-hidden="true">👋</span></h1>
+      <p class="sb-sub sb-rise" style="--d: 200ms">Log in to manage your gatherings and help your group choose a place.</p>
     </header>
 
-<%= simple_form_for(resource, as: resource_name, url: session_path(resource_name)) do |f| %>
-  <div class="form-inputs">
-    <%= f.input :email,
-                required: false,
-                autofocus: true,
-                input_html: { autocomplete: "email" } %>
-    <%= f.input :password,
-                required: false,
-                input_html: { autocomplete: "current-password" } %>
-    <%= f.input :remember_me, as: :boolean if devise_mapping.rememberable? %>
-  </div>
+    <%= simple_form_for(resource, as: resource_name, url: session_path(resource_name),
+                        html: { class: "sb-card sb-form sb-rise", style: "--d: 280ms" }) do |f| %>
+      <div class="sb-field">
+        <%= f.label :email, "Email", class: "sb-label" %>
+        <div class="sb-input">
+          <svg class="sb-input__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></svg>
+          <%= f.email_field :email, autofocus: true, autocomplete: "email", placeholder: "you@example.com" %>
+        </div>
+      </div>
 
-  <div class="form-actions">
-    <%= f.button :submit, "Log in" %>
-  </div>
-<% end %>
+      <div class="sb-field" data-controller="password-toggle">
+        <%= f.label :password, "Password", class: "sb-label" %>
+        <div class="sb-input">
+          <svg class="sb-input__icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>
+          <%= f.password_field :password, autocomplete: "current-password", placeholder: "••••••••",
+                               data: { password_toggle_target: "input" } %>
+          <button type="button" class="sb-input__toggle" aria-label="Show password" aria-pressed="false"
+                  data-password-toggle-target="button" data-action="password-toggle#toggle">Show</button>
+        </div>
+      </div>
 
-<%= render "devise/shared/links" %>
-  </section>
+      <div class="sb-row">
+        <% if devise_mapping.rememberable? %>
+          <label class="sb-check">
+            <%= f.check_box :remember_me %>
+            <span class="sb-check__box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </span>
+            Remember me
+          </label>
+        <% end %>
+        <% if devise_mapping.recoverable? %>
+          <%= link_to "Forgot password?", new_password_path(resource_name), class: "sb-link" %>
+        <% end %>
+      </div>
+
+      <button type="submit" class="sb-btn sb-btn--primary">
+        <span>Log in</span>
+        <span class="sb-btn__arrow" aria-hidden="true">→</span>
+      </button>
+    <% end %>
+
+    <% if devise_mapping.registerable? %>
+      <div class="sb-divider sb-rise" style="--d: 360ms"><span>New to Swipe &amp; Bite?</span></div>
+      <div class="sb-rise" style="--d: 420ms">
+        <%= link_to "Create an account", new_registration_path(resource_name), class: "sb-btn sb-btn--ghost" %>
+      </div>
+    <% end %>
+
+    <% if devise_mapping.confirmable? %>
+      <p class="sb-foot sb-rise" style="--d: 480ms">
+        <%= link_to "Didn't receive confirmation instructions?", new_confirmation_path(resource_name), class: "sb-link" %>
+      </p>
+    <% end %>
+  </div>
 </main>

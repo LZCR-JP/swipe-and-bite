@@ -107,8 +107,13 @@ class ParticipantsController < ApplicationController
     elsif params[:code]
       set_from_join_code
     else
-      @nomikai = Nomikai.find_by!(share_token: params[:share_token])
+      # Some share targets glue the share text onto the URL ("TOKEN Join my plan…"),
+      # so keep only the leading token characters and redirect to the clean link.
+      raw_token = params[:share_token].to_s
+      token = raw_token[/\A[a-zA-Z0-9]+/]
+      @nomikai = Nomikai.find_by!(share_token: token)
       @join_path = join_path(@nomikai.share_token)
+      redirect_to @join_path if request.get? && token != raw_token
     end
   end
 
