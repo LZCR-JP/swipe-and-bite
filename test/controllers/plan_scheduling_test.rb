@@ -115,8 +115,8 @@ class PlanSchedulingTest < ActionDispatch::IntegrationTest
     sign_out @host
     get participant_path(guest.token)
     assert_response :success
-    assert_select ".participant-focus-heading .status-badge--confirmed", text: /Restaurant confirmed/
-    assert_select ".participant-focus-heading h1, .participant-focus-heading p", count: 0
+    assert_select ".participant-restaurant__title-row .status-badge--confirmed", text: /Restaurant confirmed/
+    assert_select ".participant-focus-heading", count: 0
     assert_includes response.body, plan.schedule_label
     assert_match "Test Restaurant", response.body
   end

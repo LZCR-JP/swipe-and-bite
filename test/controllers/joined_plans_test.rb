@@ -43,8 +43,8 @@ class JoinedPlansTest < ActionDispatch::IntegrationTest
     assert_includes guest.response.body, 'data-history-photo-target="image"'
     assert_includes guest.response.body, participant_path(participant.token)
     guest.get participant_path(participant.token)
-    guest.assert_select ".participant-focus-heading .status-badge--confirmed", text: /Restaurant confirmed/
-    guest.assert_select ".participant-focus-heading h1, .participant-focus-heading p", count: 0
+    guest.assert_select ".participant-restaurant__title-row .status-badge--confirmed", text: /Restaurant confirmed/
+    guest.assert_select ".participant-focus-heading", count: 0
     assert_includes guest.response.body, "Test Restaurant"
 
     stranger = open_session
