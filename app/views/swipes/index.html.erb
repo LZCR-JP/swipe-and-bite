@@ -1,14 +1,14 @@
 <%# Back/forward must refetch: a cached snapshot shows a thrown card or a stale preferences form. %>
 <% turbo_exempts_page_from_cache %>
 <div class="container swipes-page" data-controller="swipe" data-swipe-deck-key="<%= participant_swipes_path(@participant.token) %>" data-action="turbo:submit-end->swipe#submitted turbo:before-render@document->swipe#beforeRender">
+  <% liked_count = @participant.swipes.where(liked: true).count %>
   <% if @current_card.present? %>
     <% card = @current_card.vibe_card %>
-    <% current_number = [@completed_count + 1, @total_cards].min %>
 
     <main class="swipe-experience swipe-experience--cinema" data-controller="swipe-tutorial">
       <header class="swipe-page-header">
         <div class="swipe-page-header__title-row">
-          <h1>Swipe your taste <span class="sb-emoji" aria-hidden="true">👀</span></h1>
+          <h1>Swipe your vibe <span class="sb-emoji" aria-hidden="true">👀</span></h1>
           <button type="button" class="swipe-help-button" data-action="swipe-tutorial#open" aria-label="How swiping works" title="How swiping works">
             <i class="fa-solid fa-question" aria-hidden="true"></i>
           </button>
@@ -22,14 +22,7 @@
         </div>
       <% end %>
 
-      <section class="swipe-progress swipe-progress--segments" aria-label="Swiping progress">
-        <div class="swipe-progress__segments" role="progressbar" aria-valuemin="0" aria-valuemax="<%= @total_cards %>" aria-valuenow="<%= @completed_count %>" aria-label="Cards completed">
-          <% @total_cards.times do |index| %>
-            <span class="swipe-progress__segment<%= ' is-complete' if index < @completed_count %><%= ' is-current' if index == @completed_count %>" aria-hidden="true"></span>
-          <% end %>
-        </div>
-        <strong class="swipe-progress__position" aria-label="Card <%= current_number %> of <%= @total_cards %>"><%= current_number %>/<%= @total_cards %></strong>
-      </section>
+      <%= render "swipes/progress", completed: @completed_count, liked: liked_count, total: @total_cards %>
 
       <div class="swipe-card-stack">
         <div class="swipe-card-shadow swipe-card-shadow--back" aria-hidden="true"></div>
@@ -68,7 +61,7 @@
     </main>
   <% else %>
     <section class="quick-entry quick-entry--finish">
-      <span class="quick-entry__check"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+      <%= render "swipes/progress", completed: @completed_count, liked: liked_count, total: @total_cards %>
       <p class="quick-entry__sub">Swipes done. One last step</p>
       <%= form_with url: finish_participant_swipes_path(@participant.token), method: :post, scope: :participant do |f| %>
         <% if @nomikai.time_mode == "vote" && !@participant.host? %>

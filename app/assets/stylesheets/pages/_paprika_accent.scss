@@ -112,19 +112,16 @@
 
 // Progress across host lobby, swipe deck, active plans and group voting.
 .host-lobby .host-lobby__progress::-webkit-progress-value,
-.swipe-progress__bar::-webkit-progress-value,
 .ongoing-card progress::-webkit-progress-value,
 .participant-page--focused .participant-decision progress::-webkit-progress-value {
   background: var(--sb-paprika);
 }
 .host-lobby .host-lobby__progress::-moz-progress-bar,
-.swipe-progress__bar::-moz-progress-bar,
 .ongoing-card progress::-moz-progress-bar,
 .participant-page--focused .participant-decision progress::-moz-progress-bar {
   background: var(--sb-paprika);
 }
-.host-lobby .host-lobby__progress-label strong,
-.swipe-progress__label strong { color: var(--sb-paprika-ink); }
+.host-lobby .host-lobby__progress-label strong { color: var(--sb-paprika-ink); }
 
 // Swipe feedback and the tutorial use the same brand accent.
 .swipe-stamp--like,

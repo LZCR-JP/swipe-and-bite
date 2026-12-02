@@ -14,6 +14,8 @@ class SwipesControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_response :success
     assert_match "Dietary restrictions", response.body
+    assert_select ".quick-entry--finish svg[role='img'][aria-label='1 of 1 swiped, 1 liked']", count: 1
+    assert_select ".quick-entry--finish .swipe-progress__check", count: 1
   end
 
   test "swipe screen includes the tutorial and a replay button" do
@@ -36,7 +38,8 @@ class SwipesControllerTest < ActionDispatch::IntegrationTest
     assert_select ".swipe-card__vibe", text: "Cozy"
     assert_select ".swipe-card__type, .swipe-card__cuisine, .swipe-page-header__eyebrow", count: 0
     assert_select ".swipe-progress__position", text: "1/1"
-    assert_select ".swipe-progress__segment.is-current", count: 1
+    assert_select ".swipe-progress svg[role='img'][aria-label='0 of 1 swiped, 0 liked']", count: 1
+    assert_select ".swipe-progress__food", count: 0
   end
 
   test "swipe deck preloads the next unanswered card without submitting it" do
