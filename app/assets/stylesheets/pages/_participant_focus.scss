@@ -30,7 +30,7 @@
   .participant-restaurant__photo figcaption { padding: 5px 14px 0; color: #666; font-size: 10px; overflow-wrap: anywhere; }
   .participant-restaurant__photo figcaption a, .participant-restaurant__credit a { color: inherit; text-decoration: underline; }
   .participant-restaurant__body { padding: 16px; }
-  .participant-restaurant h2 { margin: 0 0 8px; font-size: 21px; font-weight: 750; line-height: 1.3; overflow-wrap: anywhere; }
+  .participant-restaurant h1, .participant-restaurant h2 { margin: 0 0 8px; font-size: 21px; font-weight: 750; line-height: 1.3; overflow-wrap: anywhere; }
   .participant-restaurant__price { margin: 0; font-weight: 700; font-size: 18px; line-height: 1.3; }
   .participant-restaurant__price span { font-size: 11px; font-weight: 500; color: #666; }
   .participant-restaurant__address { display: flex; align-items: baseline; gap: 8px; margin: 12px 0; color: #666; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
