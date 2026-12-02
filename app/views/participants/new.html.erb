@@ -1,6 +1,5 @@
 <%
   host_name = @nomikai.host_name
-  host_initial = host_name.to_s.strip.first.to_s.upcase.presence || "?"
 
   meal_emoji = { "breakfast" => "🥐", "lunch" => "🍱", "dinner" => "🍝" }.fetch(@nomikai.meal_period.to_s, "🍽️")
 
@@ -51,7 +50,7 @@
         <% end %>
         <h2 class="sb-plan__title"><%= plan_title(@nomikai) %></h2>
         <p class="sb-plan__host">
-          <span class="sb-plan__avatar" aria-hidden="true"><%= host_initial %></span>
+          <span class="sb-plan__avatar" aria-hidden="true"><%= participant_badge(@nomikai, host: true, fill: true) %></span>
           Hosted by <strong><%= host_name %></strong>
         </p>
         <span class="sb-plan__emoji" aria-hidden="true"><%= meal_emoji %></span>
@@ -72,7 +71,7 @@
           <dd>
             <span class="sb-seats" aria-label="<%= group_size %> people">
               <% shown_seats.times do |i| %>
-                <span class="sb-seat <%= 'sb-seat--host' if i.zero? %>" aria-hidden="true"><%= i.zero? ? host_initial : "?" %></span>
+                <span class="sb-seat <%= 'sb-seat--host' if i.zero? %>" aria-hidden="true"><%= i.zero? ? participant_badge(@nomikai, host: true, fill: true) : "?" %></span>
               <% end %>
               <% if extra_seats.positive? %>
                 <span class="sb-seat sb-seat--more" aria-hidden="true">+<%= extra_seats %></span>

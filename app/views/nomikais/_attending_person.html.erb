@@ -1,4 +1,4 @@
 <div class="host-lobby__person">
-  <span class="host-lobby__avatar" aria-hidden="true"><%= attending_person.nickname.to_s.first.to_s.upcase %></span>
+  <%= participant_badge(local_assigns[:nomikai] || attending_person.nomikai, attending_person) %>
   <strong><%= attending_person.nickname.capitalize %></strong>
 </div>

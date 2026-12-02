@@ -1,0 +1,7 @@
+<%# ParticipantBadge: a circular metal-rim + enamel food pin. Render it through participant_badge(...). %>
+<%= tag.span participant_badge_emblem(badge.food),
+             class: ["sb-pbadge", "sb-pbadge--#{badge.theme}", "sb-pbadge--#{size}", ("sb-pbadge--fill" if fill), extra_class],
+             title: name.presence,
+             role: ("img" unless decorative),
+             aria: decorative ? { hidden: true } : { label: "#{name.presence || 'Guest'}'s badge: #{badge.food_label}, #{badge.theme_label}" },
+             data: { food: badge.food, theme: badge.theme } %>
