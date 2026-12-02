@@ -93,6 +93,10 @@ class RestaurantDecisionsTest < ActionDispatch::IntegrationTest
     assert_not @plan.confirmed?
     get participant_path(@guest.token)
     assert_match "Waiting for host confirmation", response.body
+    assert_select ".participant-decision__progress", text: /Group voting progress/
+    assert_select "progress[aria-label=?]", "Group voting progress", count: 1
+    assert_select ".participant-decision__saved", count: 0
+    assert_select ".participant-decision__note", count: 0
     sign_in @host
     patch select_candidate_nomikai_path(@plan, candidate_id: @candidate.id), params: { decision: "confirm" }
     assert @plan.reload.confirmed?

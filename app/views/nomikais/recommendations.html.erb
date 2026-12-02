@@ -8,9 +8,11 @@
       <span class="recommendations-topbar__spacer" aria-hidden="true"></span>
     </header>
     <header class="recommendations-header">
-      <p class="recommendations-header__eyebrow"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> YOUR GROUP'S PICKS</p>
-      <h1>You've got good taste.</h1>
-      <p><%= @places.any? ? "Choose a spot for your crew." : "Let's find a spot for your crew." %></p>
+      <% if @places.any? %>
+        <h1>Pick your <span>spot.</span></h1>
+      <% else %>
+        <h1>Find your <span>spot.</span></h1>
+      <% end %>
     </header>
 
     <% if @used_fallback && @places.any? %>
