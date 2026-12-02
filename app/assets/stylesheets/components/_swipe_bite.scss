@@ -11,7 +11,7 @@ $sb-accent-hover: var(--sb-paprika-hover, #a9361d);
 $sb-gradient: linear-gradient(135deg, $sb-accent 0%, $sb-accent-hover 100%);
 $sb-ease: cubic-bezier(.22, 1, .36, 1);
 
-body:has(.sb-screen) { background: $sb-bg; }
+body:has(.sb-screen) { background: $background-cream; }
 
 .sb-screen {
   position: relative;
@@ -20,7 +20,7 @@ body:has(.sb-screen) { background: $sb-bg; }
   min-height: 100dvh;
   // body already pads 78px + safe area for the bottom nav; this adds breathing room on top of that.
   padding: 20px 20px 48px;
-  background: $sb-bg;
+  background: $background-cream;
   color: $sb-ink;
   font-family: $body-font;
 }
