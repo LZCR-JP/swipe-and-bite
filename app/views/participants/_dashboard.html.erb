@@ -75,7 +75,7 @@
             <% if @nomikai.time_mode == "vote" %><p><strong><%= @nomikai.schedule_label %></strong></p><% end %>
             <div class="participant-vote-actions">
               <%= button_to participant_candidate_votes_path(@participant.token), method: :post, params: { candidate_id: @selected_candidate.id, approved: true, decision_round: @nomikai.decision_round }, class: "participant-vote-button participant-vote-button--approve" do %>
-                <i class="fa-solid fa-check" aria-hidden="true"></i> Approve this restaurant
+                <i class="fa-solid fa-check" aria-hidden="true"></i> I'm in
               <% end %>
               <%= button_to participant_candidate_votes_path(@participant.token), method: :post, params: { candidate_id: @selected_candidate.id, approved: false, decision_round: @nomikai.decision_round }, class: "participant-vote-button participant-vote-button--alternative" do %>
                 Another option
