@@ -1,13 +1,14 @@
 // Swipe & Bite — sign-in and join-plan screens.
 // Every class is prefixed with sb- to avoid clashing with Bootstrap.
 
-$sb-bg: #FBF7F3;
-$sb-ink: #1E1A17;
-$sb-muted: #7B726C;
-$sb-border: #EFE7E0;
-$sb-orange-a: #E8492B;
-$sb-orange-b: #FF8A3D;
-$sb-gradient: linear-gradient(135deg, $sb-orange-a 0%, $sb-orange-b 100%);
+$sb-bg: $background-white;
+$sb-ink: $text-primary;
+$sb-muted: $text-secondary;
+$sb-border: $border-light;
+$sb-accent: var(--sb-paprika, #c94627);
+$sb-accent-ink: var(--sb-paprika-ink, #a2351e);
+$sb-accent-hover: var(--sb-paprika-hover, #a9361d);
+$sb-gradient: linear-gradient(135deg, $sb-accent 0%, $sb-accent-hover 100%);
 $sb-ease: cubic-bezier(.22, 1, .36, 1);
 
 body:has(.sb-screen) { background: $background-cream; }
@@ -21,7 +22,7 @@ body:has(.sb-screen) { background: $background-cream; }
   padding: 20px 20px 48px;
   background: $background-cream;
   color: $sb-ink;
-  font-family: "Outfit", system-ui, -apple-system, sans-serif;
+  font-family: $body-font;
 }
 
 .sb-wrap {
@@ -31,6 +32,9 @@ body:has(.sb-screen) { background: $background-cream; }
   max-width: 420px;
   margin: 0 auto;
 }
+
+// Keep the page canvas white; decorative animations inside cards remain.
+.sb-blob { display: none; }
 
 // ---------- Entrance ----------
 .sb-rise {
@@ -51,14 +55,15 @@ body:has(.sb-screen) { background: $background-cream; }
   font-size: .75rem;
   font-weight: 700;
   letter-spacing: .16em;
-  color: $sb-orange-a;
+  color: $sb-accent-ink;
 }
 .sb-title {
   margin: 0 0 8px;
   font-size: 2rem;
   line-height: 1.1;
-  font-weight: 800;
-  letter-spacing: -.02em;
+  font-family: $headers-font;
+  font-weight: 900;
+  letter-spacing: -.045em;
   color: $sb-ink;
 }
 .sb-sub {
@@ -81,10 +86,10 @@ body:has(.sb-screen) { background: $background-cream; }
 }
 
 .sb-link {
-  color: $sb-orange-a;
+  color: $sb-accent-ink;
   font-weight: 600;
   text-decoration: none;
-  &:hover { color: darken($sb-orange-a, 8%); text-decoration: underline; }
+  &:hover { color: $sb-accent-hover; text-decoration: underline; }
 }
 
 // ---------- Swipe stack ----------
@@ -111,14 +116,14 @@ body:has(.sb-screen) { background: $background-cream; }
   border-radius: 22px;
   background: #fff;
   border: 1px solid $sb-border;
-  box-shadow: 0 12px 28px rgba(30, 26, 23, .1);
+  box-shadow: 0 12px 28px rgba(23, 23, 23, .1);
   span { font-size: 3.2rem; line-height: 1; }
   small { font-size: .8rem; font-weight: 700; color: $sb-ink; }
 }
-.sb-food-card--back { transform: rotate(-12deg) translate(-14px, 6px); background: #FFF6EE; }
-.sb-food-card--mid  { transform: rotate(7deg) translate(12px, 2px); background: #FFFAF4; }
+.sb-food-card--back { transform: rotate(-12deg) translate(-14px, 6px); background: $background-soft; }
+.sb-food-card--mid  { transform: rotate(7deg) translate(12px, 2px); background: $background-white; }
 .sb-food-card--front {
-  box-shadow: 0 18px 36px rgba(232, 73, 43, .18);
+  box-shadow: 0 18px 36px rgba(201, 70, 39, .18);
   animation: sb-swipe 4.8s ease-in-out infinite;
 }
 @keyframes sb-swipe {
@@ -138,23 +143,23 @@ body:has(.sb-screen) { background: $background-cream; }
   background: #fff;
   color: $sb-muted;
   border: 1px solid $sb-border;
-  box-shadow: 0 6px 16px rgba(30, 26, 23, .08);
+  box-shadow: 0 6px 16px rgba(23, 23, 23, .08);
 }
 .sb-stack__btn--like {
   background: $sb-gradient;
   color: #fff;
-  box-shadow: 0 8px 20px rgba(232, 73, 43, .35);
+  box-shadow: 0 8px 20px rgba(201, 70, 39, .35);
 }
 
 // ---------- Card + form ----------
 .sb-card {
   padding: 22px 18px;
   border-radius: 24px;
-  background: rgba(255, 255, 255, .78);
-  border: 1px solid rgba(239, 231, 224, .9);
+  background: $background-white;
+  border: 1px solid $sb-border;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 16px 40px rgba(30, 26, 23, .07);
+  box-shadow: 0 16px 40px rgba(23, 23, 23, .07);
 }
 .sb-field { margin-bottom: 14px; }
 .sb-label {
@@ -180,14 +185,14 @@ body:has(.sb-screen) { background: $background-cream; }
     font-size: 1rem; // ≥16px prevents iOS zoom
     outline: none;
     transition: border-color .2s, box-shadow .2s;
-    &::placeholder { color: #B5ACA5; }
+    &::placeholder { color: $sb-muted; }
     &:focus {
-      border-color: $sb-orange-b;
-      box-shadow: 0 0 0 4px rgba(255, 138, 61, .18);
+      border-color: $sb-accent;
+      box-shadow: 0 0 0 4px rgba(201, 70, 39, .18);
     }
   }
   &:has(.sb-input__toggle) input { padding-right: 72px; }
-  &:focus-within .sb-input__icon { color: $sb-orange-a; }
+  &:focus-within .sb-input__icon { color: $sb-accent-ink; }
 }
 .sb-input__icon {
   position: absolute;
@@ -204,12 +209,12 @@ body:has(.sb-screen) { background: $background-cream; }
   border: 0;
   border-radius: 10px;
   background: transparent;
-  color: $sb-orange-a;
+  color: $sb-accent-ink;
   font-size: .85rem;
   font-weight: 700;
   cursor: pointer;
-  &:hover { background: rgba(255, 138, 61, .1); }
-  &:focus-visible { outline: 2px solid $sb-orange-b; outline-offset: 1px; }
+  &:hover { background: rgba(201, 70, 39, .1); }
+  &:focus-visible { outline: 2px solid $sb-accent; outline-offset: 1px; }
 }
 
 .sb-row {
@@ -253,7 +258,7 @@ body:has(.sb-screen) { background: $background-cream; }
   color: #fff;
 }
 .sb-check input:focus-visible + .sb-check__box {
-  box-shadow: 0 0 0 4px rgba(255, 138, 61, .25);
+  box-shadow: 0 0 0 4px rgba(201, 70, 39, .25);
 }
 
 // ---------- Buttons ----------
@@ -274,7 +279,7 @@ body:has(.sb-screen) { background: $background-cream; }
   transition: transform .15s $sb-ease, box-shadow .2s, background .2s;
   -webkit-tap-highlight-color: transparent;
   &:active { transform: scale(.97); }
-  &:focus-visible { outline: 3px solid rgba(255, 138, 61, .5); outline-offset: 2px; }
+  &:focus-visible { outline: 3px solid rgba(201, 70, 39, .5); outline-offset: 2px; }
 }
 // Matches the "Continue" button on /join (.participant-join .btn-join-event in
 // _participant_new.scss + _paprika_accent.scss): solid paprika, 9px radius, no shadow.
@@ -294,9 +299,9 @@ body:has(.sb-screen) { background: $background-cream; }
 
 .sb-btn--ghost {
   border: 1.5px solid $sb-border;
-  background: rgba(255, 255, 255, .6);
+  background: $background-white;
   color: $sb-ink;
-  &:hover { color: $sb-orange-a; border-color: $sb-orange-b; background: #fff; }
+  &:hover { color: $sb-accent-ink; border-color: $sb-accent; background: #fff; }
 }
 
 .sb-divider {
@@ -326,9 +331,9 @@ body:has(.sb-screen) { background: $background-cream; }
   background: #fff;
   color: $sb-ink;
   border: 1px solid $sb-border;
-  box-shadow: 0 6px 16px rgba(30, 26, 23, .07);
+  box-shadow: 0 6px 16px rgba(23, 23, 23, .07);
   transition: transform .15s $sb-ease;
-  &:hover { color: $sb-orange-a; }
+  &:hover { color: $sb-accent-ink; }
   &:active { transform: scale(.94); }
 }
 .sb-code-chip {
@@ -347,13 +352,13 @@ body:has(.sb-screen) { background: $background-cream; }
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: $sb-orange-a;
+  background: $sb-accent;
   &::after {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    background: $sb-orange-a;
+    background: $sb-accent;
     animation: sb-pulse 1.8s ease-out infinite;
   }
 }
@@ -367,7 +372,7 @@ body:has(.sb-screen) { background: $background-cream; }
   border-radius: 26px;
   background: #fff;
   border: 1px solid $sb-border;
-  box-shadow: 0 20px 44px rgba(201, 70, 39, .16);
+  box-shadow: 0 20px 44px rgba(23, 23, 23, .08);
 }
 .sb-plan__hero {
   position: relative;
@@ -403,9 +408,10 @@ body:has(.sb-screen) { background: $background-cream; }
   margin: 12px 0 10px;
   padding-right: 64px;
   font-size: 1.75rem;
-  font-weight: 800;
+  font-family: $headers-font;
+  font-weight: 900;
   line-height: 1.1;
-  letter-spacing: -.01em;
+  letter-spacing: -.035em;
   color: #fff;
 }
 .sb-plan__host {
@@ -424,7 +430,7 @@ body:has(.sb-screen) { background: $background-cream; }
   height: 26px;
   border-radius: 50%;
   background: #fff;
-  color: $sb-orange-a;
+  color: $sb-accent-ink;
   font-size: .8rem;
   font-weight: 800;
   flex-shrink: 0;
@@ -481,8 +487,8 @@ body:has(.sb-screen) { background: $background-cream; }
   color: $sb-ink;
   text-decoration: none;
   span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  svg { flex-shrink: 0; color: $sb-orange-a; }
-  &:hover { color: $sb-orange-a; }
+  svg { flex-shrink: 0; color: $sb-accent-ink; }
+  &:hover { color: $sb-accent-ink; }
 }
 .sb-seats {
   display: flex;
@@ -496,7 +502,7 @@ body:has(.sb-screen) { background: $background-cream; }
   margin-left: -8px;
   border-radius: 50%;
   border: 2px solid #fff;
-  background: #F6EFE9;
+  background: $background-soft;
   color: $sb-muted;
   font-size: .75rem;
   font-weight: 700;
@@ -531,10 +537,10 @@ body:has(.sb-screen) { background: $background-cream; }
 }
 
 // ---------- Join with a code (/join) ----------
-// Rust = var(--sb-paprika) #c94627 (renders as #BA4F33 in screenshots), hover var(--sb-paprika-hover).
-$sb-success: #2E9E6A;
-$sb-success-bg: #F1FAF5;
-$sb-danger: #C8372D;
+// Use shared brand and semantic status colors.
+$sb-success: $success;
+$sb-success-bg: $success-light;
+$sb-danger: $danger;
 
 .sb-plate-hero {
   position: relative;
@@ -554,14 +560,14 @@ $sb-danger: #C8372D;
   background: #fff;
   font-size: 46px;
   line-height: 1;
-  box-shadow: 0 14px 30px rgba(201, 70, 39, .22), 0 2px 6px rgba(30, 26, 23, .06);
+  box-shadow: 0 14px 30px rgba(201, 70, 39, .22), 0 2px 6px rgba(23, 23, 23, .06);
 
   &::before { // light inner ring, like a plate's rim
     content: "";
     position: absolute;
     inset: 9px;
     border-radius: 50%;
-    border: 2px solid #F3ECE6;
+    border: 2px solid $sb-border;
   }
 }
 .sb-orbit {
@@ -577,7 +583,7 @@ $sb-danger: #C8372D;
   border: 1px solid $sb-border;
   font-size: 22px;
   line-height: 1;
-  box-shadow: 0 8px 18px rgba(30, 26, 23, .08);
+  box-shadow: 0 8px 18px rgba(23, 23, 23, .08);
   animation: sb-float 3.2s ease-in-out var(--f, 0s) infinite;
 }
 .sb-orbit--1 { --x: -120px; --y: 14px; }
@@ -597,7 +603,7 @@ $sb-danger: #C8372D;
   border-radius: 22px;
   background: #fff;
   border: 1px solid $sb-border;
-  box-shadow: 0 16px 40px rgba(30, 26, 23, .07);
+  box-shadow: 0 16px 40px rgba(23, 23, 23, .07);
 }
 
 .sb-code {
@@ -614,7 +620,8 @@ $sb-danger: #C8372D;
   border: 1.5px solid $sb-border;
   background: #fff;
   color: $sb-ink;
-  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-family: $body-font;
+  font-variant-numeric: tabular-nums;
   font-size: 2rem;
   font-weight: 800;
   text-align: center;
@@ -687,7 +694,7 @@ $sb-danger: #C8372D;
   width: 46px;
   height: 46px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #DC6A47, var(--sb-paprika, #c94627));
+  background: $sb-gradient;
   font-size: 24px;
   line-height: 1;
 }
@@ -742,4 +749,23 @@ $sb-danger: #C8372D;
     transition: none !important;
   }
   .sb-rise { opacity: 1; transform: none; }
+}
+
+// Join plan — centered layout
+.sb-join {
+  .sb-head {
+    text-align: center;
+    margin: 16px auto 22px;
+  }
+
+  .sb-sub {
+    max-width: 340px;
+    margin-inline: auto;
+  }
+
+  .sb-plan,
+  .sb-join__form {
+    width: 100%;
+    margin-inline: auto;
+  }
 }

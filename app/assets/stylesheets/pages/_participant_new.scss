@@ -396,6 +396,17 @@
   .finish-dietary {
     h2 { font-size: 22px; }
 
+    &__optional {
+      display: inline-block;
+      margin-left: 4px;
+      color: $text-secondary;
+      font-family: $body-font;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: normal;
+      vertical-align: middle;
+    }
+
     &__choices {
       gap: 6px;
       margin: 10px 0 12px;

@@ -30,13 +30,9 @@
       <%= link_to join_code_path, class: "sb-back", aria: { label: "Back to join" } do %>
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
       <% end %>
-      <% if params[:code].present? %>
-        <span class="sb-code-chip">JOIN · <%= @nomikai.formatted_join_code %></span>
-      <% end %>
     </div>
 
     <header class="sb-head">
-      <p class="sb-invited sb-rise" style="--d: 60ms"><span class="sb-pulse" aria-hidden="true"></span>YOU'RE INVITED</p>
       <h1 class="sb-title sb-rise" style="--d: 120ms">Join this plan?</h1>
       <p class="sb-sub sb-rise" style="--d: 180ms">Check the details, add your name, and start swiping with the group.</p>
     </header>
@@ -110,7 +106,6 @@
         <span>Join &amp; start swiping</span>
         <span class="sb-btn__arrow" aria-hidden="true">→</span>
       </button>
-      <p class="sb-note">No account needed · takes 10 seconds</p>
     <% end %>
   </div>
 </main>

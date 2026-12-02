@@ -99,7 +99,11 @@ class SwipesControllerTest < ActionDispatch::IntegrationTest
     post participant_swipes_path(@participant.token), params: { nomikai_vibe_card_id: @card.id, liked: true }
     follow_redirect!
     assert_select "form[action='#{@finish_path}']"
-    assert_select "p.quick-entry__sub", text: /One last step/
+    assert_select "#finish-dietary-title .finish-dietary__optional", text: "Optional"
+    assert_select ".quick-entry--finish .quick-entry__sub", count: 0
+    assert_select ".finish-dietary .finish-hint", count: 0
+    assert_select ".finish-dietary__note label", text: "Anything else?"
+    assert_select "input[type='submit'][value='Finish']"
 
     get participant_path(@participant.token)
     assert_select "#participant-pick-title", text: "Almost done."
