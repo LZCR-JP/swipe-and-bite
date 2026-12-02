@@ -308,29 +308,18 @@ body:has(.sb-screen) { background: $sb-bg; }
   &:active { transform: scale(.97); }
   &:focus-visible { outline: 3px solid rgba(255, 138, 61, .5); outline-offset: 2px; }
 }
+// Matches the "Continue" button on /join (.participant-join .btn-join-event in
+// _participant_new.scss + _paprika_accent.scss): solid paprika, 9px radius, no shadow.
 .sb-btn--primary {
   border: 0;
-  background: $sb-gradient;
+  border-radius: 9px;
+  background: var(--sb-paprika, #c94627);
   color: #fff;
-  box-shadow: 0 12px 26px rgba(232, 73, 43, .32);
+  font-weight: 700;
+  box-shadow: none;
 
-  &::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -60%;
-    width: 40%;
-    height: 100%;
-    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .38), transparent);
-    transform: skewX(-20deg);
-    animation: sb-shine 4.5s ease-in-out 1.2s infinite;
-    pointer-events: none;
-  }
-  &:hover { color: #fff; box-shadow: 0 14px 30px rgba(232, 73, 43, .4); }
-}
-@keyframes sb-shine {
-  0% { left: -60%; }
-  30%, 100% { left: 130%; }
+  &::after { content: none; }
+  &:hover { background: var(--sb-paprika-hover, #a9361d); color: #fff; box-shadow: none; }
 }
 .sb-btn__arrow { display: inline-block; transition: transform .25s $sb-ease; }
 .sb-btn:hover .sb-btn__arrow { transform: translateX(4px); }
@@ -410,13 +399,13 @@ body:has(.sb-screen) { background: $sb-bg; }
   border-radius: 26px;
   background: #fff;
   border: 1px solid $sb-border;
-  box-shadow: 0 20px 44px rgba(232, 73, 43, .16);
+  box-shadow: 0 20px 44px rgba(201, 70, 39, .16);
 }
 .sb-plan__hero {
   position: relative;
   overflow: hidden;
   padding: 18px 20px 22px;
-  background: linear-gradient(135deg, #FF6A3D 0%, #E8492B 55%, #C9361F 100%);
+  background: var(--sb-paprika, #c94627); // same as the "Join & start swiping" button
   color: #fff;
 
   &::before {
@@ -571,6 +560,209 @@ body:has(.sb-screen) { background: $sb-bg; }
 @media (max-width: 360px) {
   .sb-title { font-size: 1.75rem; }
   .sb-stack__cards { width: 112px; height: 140px; }
+}
+
+// ---------- Join with a code (/join) ----------
+// Rust = var(--sb-paprika) #c94627 (renders as #BA4F33 in screenshots), hover var(--sb-paprika-hover).
+$sb-success: #2E9E6A;
+$sb-success-bg: #F1FAF5;
+$sb-danger: #C8372D;
+
+.sb-plate-hero {
+  position: relative;
+  height: 170px;
+  margin: 0 0 6px;
+}
+.sb-plate {
+  position: absolute;
+  top: 33px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  margin-left: -52px;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 46px;
+  line-height: 1;
+  box-shadow: 0 14px 30px rgba(201, 70, 39, .22), 0 2px 6px rgba(30, 26, 23, .06);
+
+  &::before { // light inner ring, like a plate's rim
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border-radius: 50%;
+    border: 2px solid #F3ECE6;
+  }
+}
+.sb-orbit {
+  position: absolute;
+  top: var(--y);
+  left: calc(50% + var(--x) - 23px);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid $sb-border;
+  font-size: 22px;
+  line-height: 1;
+  box-shadow: 0 8px 18px rgba(30, 26, 23, .08);
+  animation: sb-float 3.2s ease-in-out var(--f, 0s) infinite;
+}
+.sb-orbit--1 { --x: -120px; --y: 14px; }
+.sb-orbit--2 { --x: 112px;  --y: 6px; }
+.sb-orbit--3 { --x: -154px; --y: 88px; }
+.sb-orbit--4 { --x: 154px;  --y: 80px; }
+.sb-orbit--5 { --x: 90px;   --y: 120px; }
+@keyframes sb-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.sb-joincode__head { text-align: center; }
+
+.sb-code-card {
+  padding: 20px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid $sb-border;
+  box-shadow: 0 16px 40px rgba(30, 26, 23, .07);
+}
+
+.sb-code {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.sb-code__digit {
+  width: 100%;
+  min-width: 0;
+  height: 70px;
+  padding: 0;
+  border-radius: 14px;
+  border: 1.5px solid $sb-border;
+  background: #fff;
+  color: $sb-ink;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 2rem;
+  font-weight: 800;
+  text-align: center;
+  caret-color: var(--sb-paprika, #c94627);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+
+  &:focus {
+    border-color: var(--sb-paprika, #c94627);
+    box-shadow: 0 0 0 4px rgba(201, 70, 39, .16);
+  }
+}
+.sb-code.is-found .sb-code__digit {
+  border-color: $sb-success;
+  background: $sb-success-bg;
+  box-shadow: none;
+}
+.sb-code.is-error {
+  animation: sb-shake .45s cubic-bezier(.36, .07, .19, .97);
+  .sb-code__digit { border-color: $sb-danger; box-shadow: none; }
+}
+@keyframes sb-shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); }
+  40%, 60% { transform: translateX(7px); }
+}
+
+.sb-code__status {
+  min-height: 20px;
+  margin: 12px 0 0;
+  font-size: .875rem;
+  font-weight: 600;
+  text-align: center;
+  color: $sb-muted;
+  &.is-found { color: $sb-success; }
+  &.is-error { color: $sb-danger; }
+}
+
+// Slides open from zero height once a plan is found.
+.sb-code-preview {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: grid-template-rows .35s $sb-ease, opacity .3s, transform .35s $sb-ease, margin .35s $sb-ease;
+
+  &.is-visible {
+    grid-template-rows: 1fr;
+    margin-top: 10px;
+    opacity: 1;
+    transform: none;
+  }
+}
+.sb-code-preview__clip { min-height: 0; overflow: hidden; }
+.sb-code-preview__card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: $sb-bg;
+  border: 1px solid $sb-border;
+  text-align: left;
+}
+.sb-code-preview__emoji {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #DC6A47, var(--sb-paprika, #c94627));
+  font-size: 24px;
+  line-height: 1;
+}
+.sb-code-preview__text {
+  min-width: 0;
+  strong { display: block; font-size: .95rem; font-weight: 700; color: $sb-ink; }
+  small { display: block; margin-top: 2px; font-size: .8rem; color: $sb-muted; }
+}
+
+.sb-code-card__submit {
+  margin-top: 16px;
+  border-radius: 12px;
+
+  &:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    &:hover { background: var(--sb-paprika, #c94627); }
+    &:active { transform: none; }
+  }
+}
+.sb-code-card__hint {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: .8rem;
+  color: $sb-muted;
+}
+
+.sb-joincode__host {
+  margin: 22px 0 0;
+  text-align: center;
+  font-size: .9rem;
+  color: $sb-muted;
+  a {
+    color: var(--sb-paprika, #c94627);
+    font-weight: 700;
+    text-decoration: none;
+    &:hover { color: var(--sb-paprika-hover, #a9361d); text-decoration: underline; }
+  }
+}
+
+@media (max-width: 380px) {
+  .sb-orbit--3 { --x: -136px; }
+  .sb-orbit--4 { --x: 136px; }
 }
 
 // ---------- Reduced motion ----------
