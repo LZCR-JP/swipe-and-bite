@@ -10,7 +10,7 @@ $sb-orange-b: #FF8A3D;
 $sb-gradient: linear-gradient(135deg, $sb-orange-a 0%, $sb-orange-b 100%);
 $sb-ease: cubic-bezier(.22, 1, .36, 1);
 
-body:has(.sb-screen) { background: $sb-bg; }
+body:has(.sb-screen) { background: $background-cream; }
 
 .sb-screen {
   position: relative;
@@ -19,7 +19,7 @@ body:has(.sb-screen) { background: $sb-bg; }
   min-height: 100dvh;
   // body already pads 78px + safe area for the bottom nav; this adds breathing room on top of that.
   padding: 20px 20px 48px;
-  background: $sb-bg;
+  background: $background-cream;
   color: $sb-ink;
   font-family: "Outfit", system-ui, -apple-system, sans-serif;
 }
@@ -30,38 +30,6 @@ body:has(.sb-screen) { background: $sb-bg; }
   width: 100%;
   max-width: 420px;
   margin: 0 auto;
-}
-
-// ---------- Background blobs ----------
-.sb-blob {
-  position: absolute;
-  z-index: 0;
-  border-radius: 50%;
-  filter: blur(60px);
-  opacity: .85;
-  pointer-events: none;
-}
-.sb-blob--peach {
-  top: -90px;
-  right: -110px;
-  width: 320px;
-  height: 320px;
-  background: #FFD3BF;
-  animation: sb-drift-a 16s ease-in-out infinite alternate;
-}
-.sb-blob--yellow {
-  bottom: 40px;
-  left: -130px;
-  width: 340px;
-  height: 340px;
-  background: #FFE9B8;
-  animation: sb-drift-b 19s ease-in-out infinite alternate;
-}
-@keyframes sb-drift-a {
-  to { transform: translate(-50px, 70px) scale(1.12); }
-}
-@keyframes sb-drift-b {
-  to { transform: translate(60px, -60px) scale(1.08); }
 }
 
 // ---------- Entrance ----------
