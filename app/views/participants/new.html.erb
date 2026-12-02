@@ -24,8 +24,6 @@
   extra_seats = group_size - shown_seats
 %>
 <main class="sb-screen sb-join">
-  <div class="sb-blob sb-blob--peach" aria-hidden="true"></div>
-  <div class="sb-blob sb-blob--yellow" aria-hidden="true"></div>
 
   <div class="sb-wrap">
     <div class="sb-topbar sb-rise" style="--d: 0ms">
@@ -62,7 +60,6 @@
           <dd>
             <%= link_to map_url, target: "_blank", rel: "noopener noreferrer", class: "sb-tile__link" do %>
               <span><%= place_name %></span>
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>
             <% end %>
           </dd>
         </div>

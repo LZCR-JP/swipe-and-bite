@@ -1,9 +1,6 @@
 <% error = @error || flash[:alert] %>
 <% digits = @code.to_s.match?(/\A\d{4}\z/) ? @code.to_s.chars : [] %>
 <main class="sb-screen sb-joincode">
-  <div class="sb-blob sb-blob--peach" aria-hidden="true"></div>
-  <div class="sb-blob sb-blob--yellow" aria-hidden="true"></div>
-
   <div class="sb-wrap">
     <div class="sb-plate-hero sb-rise" style="--d: 0ms" aria-hidden="true">
       <span class="sb-plate">🍽️</span>
