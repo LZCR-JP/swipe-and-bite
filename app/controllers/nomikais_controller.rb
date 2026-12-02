@@ -69,6 +69,12 @@ class NomikaisController < ApplicationController
                                   .includes(:venue, :candidate_votes)
                                   .find_by(selected: true)
     @selected_restaurant_name = @selected_candidate&.venue&.name
+    @restaurant_details = if @selected_candidate
+                            GooglePlaceDetails.new(@selected_candidate.venue.google_place_id,
+                                                   include_photo: true).call || {}
+                          else
+                            {}
+                          end
 
     unless @selected_candidate && (@selected_candidate.venue.name.blank? || @selected_candidate.venue.primary_type.blank?)
       return

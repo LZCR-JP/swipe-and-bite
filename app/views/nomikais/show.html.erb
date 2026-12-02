@@ -38,6 +38,7 @@
   </div>
   <div class="host-lobby__meta">
     <% if @nomikai.schedule_label %><span><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> <%= @nomikai.schedule_label %></span><% end %>
+    <% unless @nomikai.confirmed? %>
     <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i>
       <% if @nomikai.latitude.present? && @nomikai.longitude.present? %>
         <%= link_to (@nomikai.area == "Selected on map" ? "Meeting point" : @nomikai.area.capitalize), "https://www.google.com/maps/search/?api=1&query=#{ERB::Util.url_encode("#{@nomikai.latitude},#{@nomikai.longitude}")}", target: "_blank", rel: "noopener noreferrer" %>
@@ -45,6 +46,7 @@
         <%= @nomikai.area.capitalize %>
       <% end %>
     </span>
+    <% end %>
     <span><i class="fa-solid fa-user-group" aria-hidden="true"></i> <%= total %> people</span>
     <% if @nomikai.budget_per_person.present? %>
       <span>¥<%= number_with_delimiter(@nomikai.budget_per_person) %> / person</span>
@@ -56,6 +58,8 @@
       <% selected_venue = @selected_candidate.venue %>
       <% maps_url = selected_venue.google_maps_uri.presence || "https://www.google.com/maps/search/?api=1&query=restaurant&query_place_id=#{ERB::Util.url_encode(selected_venue.google_place_id)}" %>
       <section class="host-lobby__selected" aria-labelledby="selected-restaurant-heading">
+        <%= render "participants/restaurant_photo", details: @restaurant_details,
+                    restaurant_name: @selected_restaurant_name.presence || "the restaurant" %>
         <div class="host-lobby__selected-heading">
           <div>
             <% unless @nomikai.confirmed? %><span class="host-lobby__selected-label"><%= @nomikai.decision_state == "voting" ? (votes_complete ? "READY TO CONFIRM" : "VOTING OPEN") : @nomikai.decision_state == "rejected" ? "ANOTHER OPTION REQUESTED" : "RESTAURANT OPTION" %></span><% end %>
