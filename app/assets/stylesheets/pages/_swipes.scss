@@ -770,8 +770,8 @@
   @supports (container-type: size) and (width: 1cqh) {
     .swipe-card__stage { container-type: size; }
     .swipe-card__image.is-landscape {
-      width: unquote("min(100cqw, 100cqh)");
-      height: unquote("min(100cqw, 100cqh)");
+      width: 100cqmin;
+      height: 100cqmin;
     }
   }
   .swipe-card__placeholder { color: #c8bdb8; font-size: 32px; }
