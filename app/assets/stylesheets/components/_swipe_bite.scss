@@ -49,7 +49,6 @@ body:has(.sb-screen) { background: $background-cream; }
 
 // ---------- Typography ----------
 .sb-head { margin: 8px 0 22px; }
-.sb-eyebrow,
 .sb-brand {
   display: flex;
   align-items: center;
@@ -71,6 +70,27 @@ body:has(.sb-screen) { background: $background-cream; }
 
     span { color: #E8432E; }
   }
+}
+.sb-topbar.sb-topbar--brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+
+  .sb-back {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+.sb-brand--compact {
+  margin: 0;
+  gap: 6px;
+
+  .sb-brand__icon { width: 36px; height: 36px; }
+  .sb-brand__name { font-size: 17px; }
 }
 .sb-invited {
   margin: 0 0 8px;

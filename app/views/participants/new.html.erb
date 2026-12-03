@@ -2,6 +2,7 @@
 <% content_for :meta_description, "Swipe on what you're craving. Takes a minute, no account needed." %>
 <% content_for :head do %>
   <meta name="robots" content="noindex">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&display=swap" rel="stylesheet">
 <% end %>
 <%
   host_name = @nomikai.host_name
@@ -31,11 +32,15 @@
 <main class="sb-screen sb-join">
 
   <div class="sb-wrap">
-    <div class="sb-topbar sb-rise" style="--d: 0ms">
-      <%= link_to join_code_path, class: "sb-back", aria: { label: "Back to join" } do %>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-      <% end %>
-    </div>
+        <div class="sb-topbar sb-topbar--brand sb-rise" style="--d: 0ms">
+          <%= link_to join_code_path, class: "sb-back", aria: { label: "Back to join" } do %>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <% end %>
+          <span class="sb-brand sb-brand--compact">
+            <%= image_tag "logo-mark-light.svg", alt: "", class: "sb-brand__icon", width: 32, height: 32 %>
+            <span class="sb-brand__name">Swipe <span>&amp;</span> Bite</span>
+          </span>
+        </div>
 
     <header class="sb-head">
       <h1 class="sb-title sb-rise" style="--d: 120ms">Join this plan?</h1>
