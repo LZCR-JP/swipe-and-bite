@@ -45,15 +45,27 @@ export default class extends Controller {
   move(event) {
     if (!this.dragging || event.pointerId !== this.pointerId) return
 
-    const distance = event.clientX - this.startX
-    const rotation = distance / 18
-    const strength = Math.min(Math.abs(distance) / this.thresholdValue, 1)
+    this.dragDistance = event.clientX - this.startX
+    if (this.dragFrame != null) return
 
-    this.cardTarget.style.transform =
-      `translateX(${distance}px) rotate(${rotation}deg)`
+    // At most one visual update per display frame, even on fast touch screens.
+    this.dragFrame = window.requestAnimationFrame(() => {
+      this.dragFrame = null
+      if (!this.dragging || !this.hasCardTarget) return
+      const distance = this.dragDistance
+      const rotation = distance / 18
+      const strength = Math.min(Math.abs(distance) / this.thresholdValue, 1)
 
-    this.likeStampTarget.style.opacity = distance > 0 ? strength : 0
-    this.dislikeStampTarget.style.opacity = distance < 0 ? strength : 0
+      this.cardTarget.style.transform =
+        `translate3d(${distance}px, 0, 0) rotate(${rotation}deg)`
+      this.likeStampTarget.style.opacity = distance > 0 ? strength : 0
+      this.dislikeStampTarget.style.opacity = distance < 0 ? strength : 0
+    })
+  }
+
+  cancelDragFrame() {
+    if (this.dragFrame != null) window.cancelAnimationFrame(this.dragFrame)
+    this.dragFrame = null
   }
 
   finish(event) {
@@ -84,6 +96,7 @@ export default class extends Controller {
   throwCard(direction) {
     if (this.submitting) return
 
+    this.cancelDragFrame()
     this.dragging = false
     this.pointerId = null
     this.submitting = true
@@ -195,6 +208,7 @@ export default class extends Controller {
   }
 
   resetCard() {
+    this.cancelDragFrame()
     this.dragging = false
     this.pointerId = null
     this.cardTarget.classList.remove("is-dragging")
@@ -211,6 +225,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.cancelDragFrame()
     window.clearTimeout(this.pendingTimer)
     window.clearTimeout(this.renderTimer)
     this.finishRender()

@@ -94,3 +94,11 @@ body:has(.participant-waiting) { background: $background-cream; }
   .match-loading__steam { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .match-loading__spinner { animation: none; } }
+
+// Avoid full-screen backdrop sampling on touch devices; keep original motion.
+@media (pointer: coarse) {
+  .match-loading {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
