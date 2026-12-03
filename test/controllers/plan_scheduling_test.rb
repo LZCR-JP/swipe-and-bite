@@ -10,8 +10,15 @@ class PlanSchedulingTest < ActionDispatch::IntegrationTest
     get new_nomikai_path
     assert_response :success
     assert_select 'input[name="nomikai[scheduled_date]"][value=?]', Nomikai.today_in_japan.to_s
+    assert_select 'input[type="range"][name="nomikai[budget_per_person]"][min="500"][max="20000"][step="500"][value="3000"]', count: 1
+    assert_select 'output[data-budget-input-target="amount"]', text: "¥3,000"
     assert_select 'input[name="nomikai[time_mode]"][value="fixed"][checked]'
     assert_select 'select[name="nomikai[start_time]"] option[value="19:00"][selected]'
+    assert_select 'div.meeting-create__time-mode[role="group"] input[type="radio"]', count: 2
+    assert_select 'div.meeting-create__time-mode[role="group"] .sb-emoji[aria-hidden="true"]', count: 2
+    assert_select 'input.meeting-create__budget-slider[style*="--budget-progress:"]'
+    assert_select '[data-plan-schedule-target="fixed"] select[required]:not([disabled])'
+    assert_select '[data-plan-schedule-target="vote"][hidden]'
   end
 
   test "same-day lunch is saved and guests can see the date and time before joining" do
@@ -24,6 +31,7 @@ class PlanSchedulingTest < ActionDispatch::IntegrationTest
     plan = @host.nomikais.last
     assert_equal Nomikai.today_in_japan, plan.scheduled_date
     assert_equal "12:30", plan.start_time
+    assert_equal 4000, plan.budget_per_person
     assert plan.accepting_participants?
     sign_out @host
     get join_path(plan.share_token)
@@ -31,6 +39,27 @@ class PlanSchedulingTest < ActionDispatch::IntegrationTest
     assert_match "12:30", response.body
     assert_includes response.body, plan.scheduled_date.strftime("%a, %b %-d, %Y")
     assert_no_match "Time TBD", response.body
+  end
+
+  test "editing preserves a legacy budget outside the default slider range" do
+    sign_in @host
+    plan = create_nomikai(user: @host, budget_per_person: 25375,
+      scheduled_date: Nomikai.today_in_japan, time_mode: "fixed", start_time: "19:00")
+    get edit_nomikai_path(plan)
+    assert_response :success
+    assert_select 'input[type="range"][name="nomikai[budget_per_person]"][max="25375"][step="1"][value="25375"]'
+    assert_select 'output[data-budget-input-target="amount"]', text: "¥25,375"
+  end
+
+  test "editing a time vote plan keeps the vote mode and disables fixed time" do
+    sign_in @host
+    plan = create_nomikai(user: @host, scheduled_date: Nomikai.today_in_japan,
+      time_mode: "vote", meal_period: "lunch")
+    get edit_nomikai_path(plan)
+    assert_response :success
+    assert_select 'input[name="nomikai[time_mode]"][value="vote"][checked]'
+    assert_select '[data-plan-schedule-target="fixed"][hidden] select[disabled]:not([required])'
+    assert_select '[data-plan-schedule-target="vote"]:not([hidden])', text: "Guests vote on a time."
   end
 
   test "meal period and date are validated on the server" do

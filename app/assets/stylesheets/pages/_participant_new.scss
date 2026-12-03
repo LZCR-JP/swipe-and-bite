@@ -143,7 +143,8 @@
 
   .join-code-card {
     .join-code-input {
-      font-family: "SFMono-Regular", Menlo, Consolas, monospace;
+      font-family: $body-font;
+      font-variant-numeric: tabular-nums;
       font-size: 22px;
       font-weight: 700;
       letter-spacing: 3px;
@@ -281,7 +282,7 @@
   padding: 24px 20px 36px;
   color: #171717;
   font-family: $body-font;
-  h1, h2 { color: #171717; font-family: inherit; letter-spacing: -.035em; font-weight: 750; }
+  h1, h2 { color: #171717; font-family: $headers-font; letter-spacing: -.035em; font-weight: 750; }
   h1 { font-size: 32px; margin: 24px 0 6px; }
   h2 { font-size: 24px; margin: 0 0 5px; overflow-wrap: anywhere; }
   &__top { display: flex; justify-content: space-between; align-items: center; color: #666; font-size: 12px; font-weight: 650; }

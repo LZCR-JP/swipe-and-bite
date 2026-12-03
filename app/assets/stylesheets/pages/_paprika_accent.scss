@@ -101,14 +101,6 @@
 
 .meeting-create input[type="range"],
 .meeting-create input[type="radio"] { accent-color: var(--sb-paprika); }
-.meeting-create [aria-label="Plan schedule"] label:has(input:checked) {
-  background: var(--sb-paprika-tint);
-  border-color: var(--sb-paprika-line) !important; // Bootstrap .border utility is important.
-}
-.meeting-create [aria-label="Plan schedule"] .form-check-input:checked {
-  background-color: var(--sb-paprika);
-  border-color: var(--sb-paprika);
-}
 
 // Progress across host lobby, swipe deck, active plans and group voting.
 .host-lobby .host-lobby__progress::-webkit-progress-value,
