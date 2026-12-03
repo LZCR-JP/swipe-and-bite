@@ -50,6 +50,28 @@ body:has(.sb-screen) { background: $background-cream; }
 // ---------- Typography ----------
 .sb-head { margin: 8px 0 22px; }
 .sb-eyebrow,
+.sb-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+
+  &__icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+  }
+
+  &__name {
+    font-family: "Fredoka", sans-serif;
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1;
+    color: #2A2420;
+
+    span { color: #E8432E; }
+  }
+}
 .sb-invited {
   margin: 0 0 8px;
   font-size: .75rem;
