@@ -51,17 +51,119 @@
     overscroll-behavior-y: contain;
     padding: 2px 20px 24px;
   }
-  h1 { font-size: 29px; font-weight: 700; letter-spacing: -.035em; margin: 0 0 14px; }
+  h1 { font-size: 29px; font-weight: 900; letter-spacing: -.035em; margin: 0 0 14px; }
   &__location { border: 0; border-radius: 26px; background: #f5f5f5; margin-bottom: 12px; padding: 10px; }
   &__location-icon { background: #fff; border-radius: 50%; }
   &__location-text strong { font-weight: 600; }
-  &__meal { border-radius: 999px; margin-bottom: 5px; }
-  &__meal span { border-radius: 999px; font-weight: 600; }
-  &__meal input:checked + span { background: #171717; color: #fff; box-shadow: none; }
   &__line { padding: 12px 0; }
   &__line strong { font-weight: 600; }
   &__stepper button { border-radius: 50%; }
-  &__budget input { border-radius: 999px; border: 0; padding-inline: 12px; }
+  &__schedule {
+    padding: 4px 0 10px;
+    border-bottom: 1px solid $border-light;
+  }
+  &__schedule-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 50px;
+    label { font-weight: 600; }
+  }
+  &__schedule-input {
+    min-width: 0;
+    max-width: 72%;
+    min-height: 44px;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: $text-primary;
+    font-family: $body-font;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: right;
+    cursor: pointer;
+    color-scheme: light;
+  }
+  &__schedule-input::-webkit-date-and-time-value { text-align: right; }
+  &__schedule-note { margin: 8px 0 0; font-size: 13px; color: $text-secondary; text-align: center; }
+  &__schedule [hidden] { display: none; }
+
+  &__budget-range { display: block; padding-block: 17px 15px; }
+  &__budget-heading, &__budget-limits {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  &__budget-heading label { font-weight: 600; }
+  &__budget-heading output {
+    color: $text-primary;
+    font-family: $body-font;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  &__budget-slider {
+    --budget-thumb: 20px;
+    --budget-stop: calc(var(--budget-progress, 0%) + var(--budget-offset, 10px));
+    --budget-track: linear-gradient(to right, var(--sb-paprika, #c94627) 0 var(--budget-stop), #{$border-light} var(--budget-stop) 100%);
+    display: block;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 48px;
+    margin: 3px 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+
+    &::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--budget-track);
+    }
+    &::-moz-range-track {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--budget-track);
+    }
+    &::-webkit-slider-thumb {
+      appearance: none;
+      -webkit-appearance: none;
+      box-sizing: border-box;
+      width: var(--budget-thumb);
+      height: var(--budget-thumb);
+      margin-top: -7.5px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--sb-paprika, #c94627);
+      box-shadow: none;
+    }
+    &::-moz-range-thumb {
+      box-sizing: border-box;
+      width: var(--budget-thumb);
+      height: var(--budget-thumb);
+      border: 0;
+      border-radius: 50%;
+      background: var(--sb-paprika, #c94627);
+      box-shadow: none;
+    }
+    &:focus-visible { outline: 2px solid var(--sb-paprika, #c94627); outline-offset: 2px; border-radius: 8px; }
+  }
+  &__budget-limits { color: $text-secondary; font-size: .75rem; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: no-preference) {
+    &__budget-slider::-webkit-slider-thumb { transition: transform 160ms var(--sb-motion-ease), box-shadow 160ms var(--sb-motion-ease); }
+    &__budget-slider::-moz-range-thumb { transition: transform 160ms var(--sb-motion-ease), box-shadow 160ms var(--sb-motion-ease); }
+    &__budget-slider:active::-webkit-slider-thumb { transform: scale(1.1); box-shadow: 0 0 0 4px rgba(201, 70, 39, .12); }
+    &__budget-slider:active::-moz-range-thumb { transform: scale(1.1); box-shadow: 0 0 0 4px rgba(201, 70, 39, .12); }
+  }
   &__submit { border-radius: 999px; font-weight: 600; margin-top: 14px; }
 
 }

@@ -392,7 +392,7 @@ body:has(.recommendations-screen) { background: #fff; }
   background: #fff;
   color: #171717;
   font-family: $body-font;
-  h1, h2, button { font-family: inherit; }
+  button { font-family: inherit; }
   a, button { -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid #555555; outline-offset: 3px; }
 }

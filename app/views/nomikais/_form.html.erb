@@ -48,9 +48,23 @@
           <button type="button" aria-label="More people" data-action="meeting-map#increase">+</button>
         </div>
       </div>
-      <div class="meeting-create__line">
-        <div><strong>Budget per person</strong><small>JPY</small></div>
-        <div class="meeting-create__budget">¥ <%= f.number_field :budget_per_person, min: 500, step: 1, placeholder: "Enter amount", required: true, aria: { label: "Budget per person in yen" }, inputmode: "numeric", data: { controller: "budget-input", action: "input->budget-input#format turbo:before-cache@document->budget-input#restore" } %></div>
+      <div class="meeting-create__line meeting-create__budget-range" data-controller="budget-input">
+        <% budget_value = [@nomikai.budget_per_person || 3000, 1].max %>
+        <% budget_min = [500, budget_value].min %>
+        <% budget_max = [20000, budget_value].max %>
+        <% budget_step = budget_value % 500 == 0 ? 500 : 1 %>
+        <% budget_ratio = (budget_value - budget_min).fdiv(budget_max - budget_min) %>
+        <div class="meeting-create__budget-heading">
+          <%= f.label :budget_per_person, "Budget per person" %>
+          <output for="<%= f.field_id(:budget_per_person) %>" data-budget-input-target="amount">¥<%= number_with_delimiter(budget_value) %></output>
+        </div>
+        <%= f.range_field :budget_per_person, value: budget_value, min: budget_min, max: budget_max, step: budget_step,
+            class: "meeting-create__budget-slider", style: "--budget-progress: #{budget_ratio * 100}%; --budget-offset: #{10 - budget_ratio * 20}px", aria: { valuetext: "¥#{number_with_delimiter(budget_value)}" },
+            data: { budget_input_target: "range", action: "input->budget-input#update change->budget-input#update" } %>
+        <div class="meeting-create__budget-limits" aria-hidden="true">
+          <span>¥<%= number_with_delimiter(budget_min) %></span>
+          <span>¥<%= number_with_delimiter(budget_max) %></span>
+        </div>
       </div>
       <%= f.submit(@nomikai.persisted? ? "Save changes" : "Start plan", class: "meeting-create__submit") %>
       </div>

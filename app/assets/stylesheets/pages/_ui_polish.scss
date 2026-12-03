@@ -15,7 +15,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .bottom-nav__item i { transition: background-color 180ms ease, color 180ms ease; }
 }
-.meeting-create__budget input { font-variant-numeric: tabular-nums; }
 .gathering-idle {
   display: flex; align-items: center; gap: 12px; padding: 16px; border: 1px solid #e9e9e9; border-radius: 18px;
   > span { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; background: #f5f5f5; color: #555555; border-radius: 14px; }
@@ -40,10 +39,10 @@
   &__hero { text-align: center; padding: 40px 12px 30px; }
   &__symbol { display: grid; place-items: center; width: 76px; height: 76px; margin: 0 auto 20px; border-radius: 28px; background: #f5f5f5; color: #555555; font-size: 30px; }
   &__symbol--muted { background: #f1f1f1; color: #666; }
-  h1 { font: 750 30px/1.15 $body-font; letter-spacing: -.8px; margin: 0 0 12px; color: #171717; }
+  h1 { font: 750 30px/1.15 $headers-font; letter-spacing: -.8px; margin: 0 0 12px; color: #171717; }
   p { color: #666; margin: 0; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
   &__summary { background: #f7f7f7; border-radius: 18px; padding: 18px; }
-  h2 { font: 700 18px/1.3 $body-font; margin: 0 0 10px; }
+  h2 { font: 700 18px/1.3 $headers-font; margin: 0 0 10px; }
   &__summary p + p { margin-top: 6px; }
   &__summary p i { width: 20px; text-align: center; }
   &__status { display: flex; align-items: center; gap: 10px; margin-top: 16px; padding-top: 12px; border-top: 1px solid #e1e1e1; font-size: 13px; color: #555555; font-weight: 650; }
@@ -58,7 +57,7 @@ body:has(.participant-waiting) { background: $background-cream; }
   font-family: $body-font;
   &__panel { max-width: 320px; }
   &__spinner { display: block; width: 48px; height: 48px; margin: 0 auto 24px; border: 4px solid #f5f5f5; border-top-color: #171717; border-radius: 50%; animation: sb-match-spin .85s linear infinite; }
-  h2 { font: 750 25px/1.2 $body-font; letter-spacing: -.5px; margin: 0 0 10px; }
+  h2 { font: 750 25px/1.2 $headers-font; letter-spacing: -.5px; margin: 0 0 10px; }
   p { color: #666; font-size: 14px; margin: 0; }
 }
 @keyframes sb-match-spin { to { transform: rotate(360deg); } }

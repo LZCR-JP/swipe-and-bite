@@ -13,7 +13,7 @@
   font-family: $body-font;
   font-size: 15px;
   line-height: 1.4;
-  h1, h2, button, input { font-family: inherit; }
+  button, input { font-family: inherit; }
   h1, h2 { color: var(--sb-text); }
   button, a, summary, input { -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid var(--sb-orange); outline-offset: 3px; }
@@ -27,17 +27,12 @@ body:has(.meeting-create, .host-lobby, .gathering-hub) { background: $background
   &__sheet { background: var(--sb-bg); padding: 14px 20px 22px; }
   &__handle { background: var(--sb-line); }
   h1 { font-size: 28px; letter-spacing: -1px; margin-bottom: 14px; }
-  &__meal { background: var(--sb-surface); padding: 4px; border-radius: 14px; }
-  &__meal span { color: var(--sb-muted); font-weight: 600; }
-  &__meal input:checked + span { background: var(--sb-raised); color: var(--sb-text); box-shadow: 0 1px 4px #0002; }
-  &__meal input:checked + span i { color: var(--sb-accent); }
+  &__meal, &__time-mode { margin-bottom: 5px; }
+  &__meal input:checked + span, &__time-mode input:checked + span { background: $text-primary; color: #fff; box-shadow: none; }
   &__line { border-bottom: 1px solid var(--sb-line); padding: 14px 0; }
   &__line small { color: var(--sb-muted); }
   &__stepper button { width: 44px; height: 44px; background: var(--sb-surface); color: var(--sb-text); border: 0; }
   &__stepper input { background: transparent; color: var(--sb-text); width: 36px; }
-  &__budget { gap: 5px; }
-  &__budget input { width: clamp(95px, 34vw, 145px); min-height: 44px; padding: 9px; background: var(--sb-surface); color: var(--sb-text); border: 1px solid var(--sb-line); border-radius: 10px; font-size: 16px; }
-  &__budget input::placeholder { color: var(--sb-muted); font-size: 13px; font-weight: 400; }
   &__submit { background: var(--sb-orange); color: #fff; border: 1px solid var(--sb-orange); border-radius: 14px; font-weight: 700; min-height: 54px; }
   &__errors { background: var(--sb-surface); color: var(--sb-text); border-left: 3px solid var(--sb-orange); }
 }
@@ -126,7 +121,6 @@ body:has(.meeting-create, .host-lobby, .gathering-hub) { background: $background
 @media (max-width: 360px) {
   .host-lobby { padding-inline: 14px; }
   .meeting-create__sheet { padding-inline: 14px; }
-  .meeting-create__budget input { width: 95px; }
 }
 @media (prefers-reduced-motion: reduce) { .meeting-create { transition: none; } }
 
@@ -142,34 +136,32 @@ body:has(.meeting-create, .host-lobby, .gathering-hub) { background: $background
   .meeting-create h1, .meeting-create__line, .meeting-create__line strong,
   .meeting-create__line small, .meeting-create__handle,
   .meeting-create__meal, .meeting-create__meal span, .meeting-create__meal i,
-  .meeting-create__stepper input, .meeting-create__budget input,
-  .meeting-create__budget input::placeholder,
+  .meeting-create__time-mode, .meeting-create__time-mode span, .meeting-create__time-mode i,
+  .meeting-create__stepper input,
   .bottom-nav {
     transition: background-color var(--sb-motion-theme),
                 color var(--sb-motion-theme), border-color var(--sb-motion-theme);
   }
 
   // One sliding selection surface, rather than two abruptly changing boxes.
-  .meeting-create__meal {
+  .meeting-create__meal, .meeting-create__time-mode {
     position: relative;
     isolation: isolate;
     &::before {
       content: "";
       position: absolute;
-      top: 4px;
-      bottom: 4px;
-      left: 4px;
-      width: calc((100% - 14px) / 2);
-      border-radius: 10px;
-      background: var(--sb-raised);
-      box-shadow: 0 1px 4px #0002;
+      inset: 0 auto 0 0;
+      width: 50%;
+      border-radius: 999px;
+      background: $text-primary;
       pointer-events: none;
       z-index: -1;
       transform: translateX(0);
       transition: transform 320ms var(--sb-motion-ease), background-color var(--sb-motion-theme);
     }
-    &:has(input[value="dinner"]:checked)::before {
-      transform: translateX(calc(100% + 6px));
+    &:has(input[value="dinner"]:checked)::before,
+    &:has(input[value="vote"]:checked)::before {
+      transform: translateX(100%);
     }
     input:checked + span { background: transparent; box-shadow: none; }
   }
@@ -242,8 +234,8 @@ body:has(.meeting-create, .host-lobby, .gathering-hub) { background: $background
   padding: 24px 20px 32px;
   font-family: $body-font;
   color: #171717;
-  h1 { font: 750 30px/1.15 $body-font; letter-spacing: -.9px; margin: 0 0 24px; }
-  h2 { font: 700 20px/1.25 $body-font; margin: 0 0 12px; }
+  h1 { font: 750 30px/1.15 $headers-font; letter-spacing: -.9px; margin: 0 0 24px; }
+  h2 { font: 700 20px/1.25 $headers-font; margin: 0 0 12px; }
   &__hint { color: #707070; font-size: 14px; margin: 18px 0; }
 }
 .gathering-status { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; color: #555555; margin: 14px 0; }

@@ -5,7 +5,7 @@
   background: #fff;
   color: #171717;
   font-family: $body-font;
-  h1, h2, button { font-family: inherit; }
+  button { font-family: inherit; }
   .participant-dashboard { max-width: 520px; }
   .participant-focus-header {
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
