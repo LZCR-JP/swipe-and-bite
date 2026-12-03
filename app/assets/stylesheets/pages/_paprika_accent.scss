@@ -115,8 +115,7 @@
 }
 .host-lobby .host-lobby__progress-label strong { color: var(--sb-paprika-ink); }
 
-// Swipe feedback and the tutorial use the same brand accent.
-.swipe-stamp--like,
+// The tutorial uses the brand accent; the on-card LIKE stamp stays green (see _swipes.scss).
 .swipe-tutorial__chip--like { background: var(--sb-paprika); color: #fff; }
 .swipe-tutorial__demo-stamp--like { color: var(--sb-paprika-ink); }
 
