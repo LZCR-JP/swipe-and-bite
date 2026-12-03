@@ -26,7 +26,8 @@ export default class extends Controller {
   }
 
   updateImageFit(image) {
-    image.classList.toggle("is-landscape", image.naturalWidth > image.naturalHeight && image.naturalHeight > 0)
+    // Square images use the same centered square frame as landscape images.
+    image.classList.toggle("is-landscape", image.naturalWidth >= image.naturalHeight && image.naturalHeight > 0)
   }
 
   start(event) {
