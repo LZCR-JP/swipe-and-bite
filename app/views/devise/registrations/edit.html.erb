@@ -42,7 +42,7 @@
       <h2>Close your account</h2>
       <p>This permanently removes your account and its profile details.</p>
 
-      <%= button_to "Cancel my account", registration_path(resource_name), data: { confirm: "Are you sure?", turbo_confirm: "Are you sure?" }, method: :delete, class: "auth-card__delete" %>
+      <%= button_to "Cancel my account", registration_path(resource_name), form: { data: { turbo_confirm: "Delete your account permanently? This cannot be undone." } }, method: :delete, class: "auth-card__delete" %>
     </section>
 
     <%= link_to "Back", :back, class: "auth-card__back" %>
