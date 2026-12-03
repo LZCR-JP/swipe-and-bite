@@ -797,3 +797,27 @@
 @media (prefers-reduced-motion: reduce) {
   .swipe-experience--cinema .swipe-card--preview { transition: none; }
 }
+
+// Keep the active deck inside the viewport, even while a card flies offscreen.
+// Do not lock vertical scrolling: short screens and the dietary form must remain usable.
+html:has(.swipe-experience--cinema),
+body:has(.swipe-experience--cinema) {
+  overflow-x: hidden;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+.swipe-experience--cinema {
+  .swipe-card {
+    touch-action: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .swipe-tutorial::backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
