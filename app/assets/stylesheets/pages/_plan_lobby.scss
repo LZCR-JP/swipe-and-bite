@@ -107,3 +107,9 @@
   .host-lobby .invite-sheet[open] { animation: invite-sheet-in 220ms cubic-bezier(.22,1,.36,1) both; }
 }
 @keyframes invite-sheet-in { from { transform: translateY(24px); opacity: .5; } to { transform: translateY(0); opacity: 1; } }
+
+// After the host finishes swiping, the page scrolls to the participants card.
+// Leaves a little space above the card instead of pinning it to the screen edge.
+.host-lobby [data-controller~="scroll-into-view"] {
+  scroll-margin-top: 16px;
+}

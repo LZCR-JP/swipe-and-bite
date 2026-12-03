@@ -221,7 +221,7 @@
         <p>Joining is closed.</p>
       <% end %>
     </section>
-    <div>
+    <div <%= tag.attributes(data: { controller: "scroll-into-view" }) if flash[:scroll_to] == "crew" %>>
       <%= render "crew_progress", nomikai: @nomikai, people: people %>
       <%# Updated in place by live refreshes, so screen readers hear the new counts. %>
       <p class="visually-hidden" role="status"><%= people.count { |person| !person.host? } + 1 %> of <%= total %> joined, host included, <%= completed %> of <%= total %> people finished swiping.</p>

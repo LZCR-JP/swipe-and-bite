@@ -104,6 +104,7 @@ class SwipesController < ApplicationController
 
     case outcome
     when :saved
+      flash[:scroll_to] = "crew" if @participant.host?
       redirect_to completion_path, status: :see_other
     when :already_saved
       redirect_to completion_path, status: :see_other, notice: ALREADY_SAVED_MESSAGE
