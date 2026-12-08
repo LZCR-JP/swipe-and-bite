@@ -4,9 +4,9 @@ Where should we eat? Swipe, and let AI pick a restaurant the whole group agrees 
 
 🔗 Live app: swipeandbite.site
 
-<img width="1440" height="3120" alt="1745" src="https://github.com/user-attachments/assets/71c7721d-7b97-42bb-8bc8-4455b1b1ac3e" />
-<img width="1440" height="3120" alt="1747" src="https://github.com/user-attachments/assets/e03565cb-5f05-474f-8447-eab5952f278c" />
-<img width="1440" height="3120" alt="1751" src="https://github.com/user-attachments/assets/07305425-028f-45e9-b2ac-fae8c858be86" />
+<img width="250" alt="1745" src="https://github.com/user-attachments/assets/71c7721d-7b97-42bb-8bc8-4455b1b1ac3e" />
+<img width="250" alt="1747" src="https://github.com/user-attachments/assets/e03565cb-5f05-474f-8447-eab5952f278c" />
+<img width="250" alt="1751" src="https://github.com/user-attachments/assets/07305425-028f-45e9-b2ac-fae8c858be86" />
 
 The problem
 
