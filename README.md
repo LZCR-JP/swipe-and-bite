@@ -39,5 +39,7 @@ Team
 Built in two weeks at Le Wagon Tokyo (Nov–Dec 2026) by a team of three:
 
 Lance Roraldo, lead developer: data model, AI pipeline, real-time updates, QR invites, voting, deployment
+
 Lucas Kusamoto: mobile UI redesign, AI recommendation accuracy, vibe photo matching, event scheduling
+
 Lucas Nepomuceno: forms, swipe tutorial, status badges, login pages
