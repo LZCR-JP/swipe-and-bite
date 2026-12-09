@@ -79,3 +79,5 @@ bin/rails test
 ## Demo without live restaurant search
 
 Use the local demo seed task to create a plan with a selected restaurant and alternatives. It does not call Google Places. See [the demo guide](docs/demo.md) for setup and the host-to-guest confirmation walkthrough.
+
+© 2026 Lance Roraldo, Lucas Kusamoto, Lucas Nepomuceno. All rights reserved. This code is shared for portfolio viewing only.
